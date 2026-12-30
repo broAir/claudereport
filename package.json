@@ -13,6 +13,7 @@
     "db:remote": "wrangler d1 migrations apply claudereport --remote --config worker/wrangler.toml",
     "deploy:api": "wrangler deploy --config worker/wrangler.toml",
     "check:clouds": "node scripts/validate.ts",
+    "check:similar": "node scripts/similar.ts",
     "summarize": "node scripts/summarize.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type RefObject } from 'react'
 import type { Cloud, Tally } from './cloud.ts'
 import { lap, layoutFor, nextHidden, place, slotsFor } from './orbit.ts'
 
 const SPEED = 0.07 // radians a second
 const DRAG_START = 6 // pixels
+
+const angleFromFront = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle))
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -39,18 +41,25 @@ export function Orbit({ clouds, tallies, paused, onOpen, canvas }: Props) {
   const layout = useMemo(() => layoutFor(width, height), [width, height])
   const slots = useMemo(() => slotsFor(layout, clouds.length), [layout, clouds.length])
   const [shown, setShown] = useState<number[]>([])
-  const visible = slots.map((_, i) => shown[i] ?? i)
 
   const bubbles = useRef<(HTMLButtonElement | null)[]>([])
   const motion = useRef({ turn: 0, speed: 0, push: 0, goal: null as number | null, hover: false })
+  const deck = useRef({ shown: [] as number[], newest: 0, laps: [] as number[] })
+  const isPaused = useRef(paused)
+  isPaused.current = paused
   const drag = useRef<{ x: number; last: number; moved: boolean } | null>(null)
 
+  // Deal a new list out nearest first, so the best match or top cloud is in front.
+  useLayoutEffect(() => {
+    const m = motion.current
+    const nearest = slots.map((_, i) => i).sort((a, b) => place(layout, slots[b], m.turn).depth - place(layout, slots[a], m.turn).depth)
+    const dealt = slots.map((_, i) => nearest.indexOf(i))
+    if (deck.current.shown.length && nearest.length) m.goal = m.turn - angleFromFront(slots[nearest[0]].phase + m.turn)
+    deck.current = { shown: dealt, newest: slots.length - 1, laps: slots.map((slot) => lap(slot, m.turn)) }
+    setShown(dealt)
+  }, [slots, layout, clouds])
+
   useEffect(() => {
-    // Start each layout from the first clouds, so none shows twice.
-    let current = slots.map((_, i) => i)
-    setShown(current)
-    let newest = slots.length - 1
-    let laps = slots.map((slot) => lap(slot, motion.current.turn))
     const calm = reducedMotion()
     let last = performance.now()
     let frame = 0
@@ -63,22 +72,23 @@ export function Orbit({ clouds, tallies, paused, onOpen, canvas }: Props) {
         m.turn += (m.goal - m.turn) * (calm ? 1 : 1 - Math.exp(-7 * dt))
         if (Math.abs(m.goal - m.turn) < 0.001) m.goal = null
       } else if (!drag.current?.moved) {
-        const cruise = calm || paused || m.hover ? 0 : SPEED
+        const cruise = calm || isPaused.current || m.hover ? 0 : SPEED
         m.speed += (cruise - m.speed) * (1 - Math.exp(-5 * dt))
         m.push *= Math.exp(-3 * dt)
         m.turn += (m.speed + m.push) * dt
       }
 
+      const d = deck.current
       let swapped = false
       slots.forEach((slot, i) => {
         const passed = lap(slot, m.turn)
-        if (passed !== laps[i] && clouds.length > slots.length) {
-          if (!swapped) current = [...current]
-          newest = nextHidden(current, newest, clouds.length, Math.sign(passed - laps[i]))
-          current[i] = newest
+        if (passed !== d.laps[i] && clouds.length > slots.length) {
+          if (!swapped) d.shown = [...d.shown]
+          d.newest = nextHidden(d.shown, d.newest, clouds.length, Math.sign(passed - d.laps[i]))
+          d.shown[i] = d.newest
           swapped = true
         }
-        laps[i] = passed
+        d.laps[i] = passed
 
         const el = bubbles.current[i]
         if (!el) return
@@ -90,12 +100,12 @@ export function Orbit({ clouds, tallies, paused, onOpen, canvas }: Props) {
         el.style.zIndex = String(Math.round(nearness * 100))
         el.classList.toggle('frost', depth > 0)
       })
-      if (swapped) setShown(current)
+      if (swapped) setShown(d.shown)
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [slots, layout, clouds.length, paused])
+  }, [slots, layout, clouds.length])
 
   const onPointerDown = (e: PointerEvent) => {
     if (e.button === 0) drag.current = { x: e.clientX, last: e.clientX, moved: false }
@@ -119,8 +129,7 @@ export function Orbit({ clouds, tallies, paused, onOpen, canvas }: Props) {
 
   const bringToFront = (i: number) => {
     const m = motion.current
-    const angle = slots[i].phase + m.turn
-    m.goal = m.turn - Math.atan2(Math.sin(angle), Math.cos(angle))
+    m.goal = m.turn - angleFromFront(slots[i].phase + m.turn)
   }
 
   return (
@@ -137,9 +146,9 @@ export function Orbit({ clouds, tallies, paused, onOpen, canvas }: Props) {
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 left-1/2 z-50 size-[min(96vw,74vh)] -translate-1/2 [image-rendering:pixelated]"
       />
-      {visible.map((index, i) => {
-        const cloud = clouds[index]
-        return (
+      {slots.map((_, i) => {
+        const cloud = clouds[shown[i]]
+        return cloud && (
           <button
             key={i}
             type="button"

@@ -1,8 +1,7 @@
 # Tasks
 
 ## Now
-- [ ] Create the public GitHub repo and push
-- [ ] Turn on GitHub Pages (source: GitHub Actions)
+- [ ] Get the first deploy through (GitHub Actions outage on 2026-12-30)
 - [ ] Create the GitHub OAuth app and deploy the vote API
 - [ ] Add the Copilot token
 
@@ -12,6 +11,9 @@
 - [ ] Protect main: require the Check workflow
 
 ## Done
+- [x] Search and sort next to New cloud
+- [x] Similar reports: hint in the form, check on pull requests
+- [x] Public GitHub repo, Pages turned on
 - [x] 3D creature, stars, orbiting clouds
 - [x] Cloud card, sources, thumbs up and down
 - [x] New cloud form that opens a pull request

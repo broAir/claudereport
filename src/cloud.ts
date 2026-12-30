@@ -1,7 +1,7 @@
 export const TITLE_MAX = 32
 
 export type Source = { title: string; url: string; note?: string }
-export type Cloud = { slug: string; title: string; sources: Source[]; description: string | null }
+export type Cloud = { slug: string; title: string; sources: Source[]; description: string | null; added: number }
 export type Tally = { up: number; down: number }
 export type Vote = 1 | -1 | 0
 

@@ -1,17 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import clouds from 'virtual:clouds'
 import * as api from './api.ts'
 import type { Tally, Vote } from './cloud.ts'
 import { CloudSheet } from './CloudSheet.tsx'
 import type { Creature } from './creature.ts'
-import { GitHub, Plus } from './icons.tsx'
+import { search, sortClouds, type Sort } from './find.ts'
+import { GitHub } from './icons.tsx'
 import { NewCloudSheet } from './NewCloudSheet.tsx'
 import { Orbit, reducedMotion } from './Orbit.tsx'
 import { Stars } from './Stars.tsx'
+import { pill, Toolbar } from './Toolbar.tsx'
 
 const NONE: Tally = { up: 0, down: 0 }
-const SLUGS = clouds.map((cloud) => cloud.slug)
-const pill = 'glass frost flex h-11 items-center gap-2.5 rounded-full px-4.5 text-[15px] font-medium hover:border-white/40'
 
 /** The tally after one person's vote moves from `before` to `after`. */
 const shift = (tally: Tally, before: Vote, after: Vote): Tally => ({
@@ -27,6 +27,10 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
   const [mine, setMine] = useState<Record<string, Vote>>({})
   const [open, setOpen] = useState(cloudInAddress)
   const [adding, setAdding] = useState(false)
+  const [sort, setSort] = useState<Sort>('new')
+  const [ordered, setOrdered] = useState(() => sortClouds(clouds, 'new', {}))
+  const [query, setQuery] = useState('')
+  const found = useMemo(() => search(ordered, query), [ordered, query])
   const [error, setError] = useState('')
   const canvas = useRef<HTMLCanvasElement>(null)
   const creature = useRef<Creature | null>(null)
@@ -61,6 +65,12 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
       saving.current = false
     }
   }, [])
+
+  // Ordered once per choice, so clouds don't jump around while people vote.
+  const chooseSort = (next: Sort) => {
+    setSort(next)
+    setOrdered(sortClouds(clouds, next, tallies ?? {}))
+  }
 
   const vote = (slug: string, pressed: 1 | -1) => {
     if (!session) return api.signIn({ slug, value: pressed })
@@ -141,7 +151,7 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
   return (
     <>
       <Stars />
-      <Orbit clouds={clouds} tallies={tallies} paused={sheetOpen} onOpen={show} canvas={canvas} />
+      <Orbit clouds={found} tallies={tallies} paused={sheetOpen || query !== ''} onOpen={show} canvas={canvas} />
 
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4 md:p-6 [&>button]:pointer-events-auto">
         <h1 className="text-lg font-semibold tracking-tight">claudereport</h1>
@@ -158,9 +168,15 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
           ))}
       </header>
 
-      <button type="button" className={`${pill} absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2`} onClick={() => setAdding(true)}>
-        <Plus /> New cloud
-      </button>
+      <Toolbar
+        query={query}
+        onQuery={setQuery}
+        nothingFound={found.length === 0}
+        sort={sort}
+        canRank={tallies !== null}
+        onSort={chooseSort}
+        onNew={() => setAdding(true)}
+      />
 
       {open && (
         <CloudSheet
@@ -172,7 +188,17 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
           onClose={() => show(null)}
         />
       )}
-      {adding && <NewCloudSheet taken={SLUGS} onClose={() => setAdding(false)} />}
+      {adding && (
+        <NewCloudSheet
+          clouds={clouds}
+          startWith={found.length ? '' : query.trim()}
+          onOpen={(slug) => {
+            setAdding(false)
+            show(slug)
+          }}
+          onClose={() => setAdding(false)}
+        />
+      )}
 
       {error && (
         <p role="alert" popover="manual" ref={(el) => el?.showPopover()} className="glass frost fixed inset-x-0 top-20 bottom-auto mx-auto w-fit rounded-full px-5 py-3 text-[15px] text-white">

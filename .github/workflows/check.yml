@@ -28,6 +28,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check:clouds
+      - name: Look for a cloud that already covers this
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: npm run check:similar -- "$BASE"
       - run: npm run typecheck
       - run: npm test
       - run: npm run build

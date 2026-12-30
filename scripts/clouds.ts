@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -7,7 +8,7 @@ import { TITLE_MAX, type Cloud } from '../src/cloud.ts'
 const NOTE_MAX = 500
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-export type CloudFile = Omit<Cloud, 'description'>
+export type CloudFile = Omit<Cloud, 'description' | 'added'>
 export type Summary = { hash: string; description: string }
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -98,9 +99,27 @@ export function readSummary(root: string, slug: string): Summary | null {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null
 }
 
+/** When each cloud was merged, in seconds, from git history. Empty outside a repo. */
+function addedDates(root: string) {
+  const log = spawnSync('git', ['log', '--no-renames', '--diff-filter=A', '--format=@%ct', '--name-only', '--', 'clouds'], { cwd: root, encoding: 'utf8' })
+  const dates = new Map<string, number>()
+  let date = 0
+  for (const line of (log.stdout ?? '').split('\n')) {
+    if (line.startsWith('@')) date = Number(line.slice(1))
+    const slug = /([^/]+)\.yml$/.exec(line)?.[1]
+    if (slug && !dates.has(slug)) dates.set(slug, date)
+  }
+  return dates
+}
+
 /** Everything the site shows. Throws if any cloud file is invalid. */
 export function loadSite(root: string): Cloud[] {
   const { clouds, errors } = readClouds(root)
   if (errors.length) throw new Error(errors.join('\n'))
-  return clouds.map((cloud) => ({ ...cloud, description: readSummary(root, cloud.slug)?.description ?? null }))
+  const dates = addedDates(root)
+  return clouds.map((cloud) => ({
+    ...cloud,
+    description: readSummary(root, cloud.slug)?.description ?? null,
+    added: dates.get(cloud.slug) ?? 0,
+  }))
 }

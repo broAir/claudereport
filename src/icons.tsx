@@ -11,6 +11,8 @@ export const Thumb = ({ down, filled }: { down?: boolean; filled?: boolean }) =>
   </Icon>
 )
 export const Plus = () => <Icon><path d="M12 5v14M5 12h14" /></Icon>
+export const Search = () => <Icon><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></Icon>
+export const SortIcon = () => <Icon><path d="M7 5v14m0 0-3-3m3 3 3-3M17 19V5m0 0-3 3m3-3 3 3" /></Icon>
 export const Close = () => <Icon strokeWidth="2.2" className="size-4"><path d="m6 6 12 12M18 6 6 18" /></Icon>
 export const Out = () => <Icon className="size-4 shrink-0 text-white/45"><path d="M8 16 16.5 7.5M9 7h8v8" /></Icon>
 export const GitHub = () => (

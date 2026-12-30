@@ -14,6 +14,8 @@ sources:
     note: Optional. Helps when the page can't be read by a script.
 ```
 
+A pull request fails if its title nearly copies an existing cloud, and gets a warning if it looks like the same report. Add your source to the existing cloud instead.
+
 To add a source, edit the cloud's file. After the merge, Copilot writes the description and the site redeploys.
 
 ## How it works
