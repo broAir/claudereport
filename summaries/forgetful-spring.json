@@ -1,0 +1,4 @@
+{
+  "hash": "6839b619edf48b5c",
+  "description": "A bug kept clearing Claude’s older thinking on every turn of resumed sessions, so Claude Code seemed forgetful and repetitive. It was one of three changes behind weeks of quality complaints."
+}

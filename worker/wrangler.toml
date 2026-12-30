@@ -1,0 +1,16 @@
+name = "claudereport"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Where GitHub Pages serves the site, with the final slash.
+SITE_URL = "https://broair.github.io/claudereport/"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "claudereport"
+database_id = "00000000-0000-0000-0000-000000000000" # from `npx wrangler d1 create claudereport`
+migrations_dir = "migrations"
+
+# Secrets, set with `npx wrangler secret put <NAME> --config worker/wrangler.toml`:
+#   GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SESSION_SECRET

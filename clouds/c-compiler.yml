@@ -1,0 +1,4 @@
+title: Built a C compiler in Rust
+sources:
+  - title: Building a C compiler with a team of parallel Claudes
+    url: https://www.anthropic.com/engineering/building-c-compiler

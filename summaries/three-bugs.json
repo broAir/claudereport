@@ -1,0 +1,4 @@
+{
+  "hash": "1c165abd61586c78",
+  "description": "Three infrastructure bugs intermittently degraded Claude’s answers between August and early September 2025. Anthropic fixed them and published a postmortem."
+}
