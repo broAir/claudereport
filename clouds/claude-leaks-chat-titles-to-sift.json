@@ -1,5 +1,6 @@
 {
   "title": "Claude leaks chat titles to Sift",
+  "description": "Claude Desktop on macOS transmitted plaintext chat titles, including personal health information, to Sift Science fraud detector via a CNAME-cloaked domain with account identifiers and device fingerprints.",
   "tags": [
     "leak"
   ],
