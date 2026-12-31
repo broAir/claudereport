@@ -52,6 +52,14 @@
   backdrop-filter: blur(16px) saturate(1.6);
 }
 
+/* Cards fade out at the header and toolbar instead of being cut off. */
+.cards {
+  mask-image: linear-gradient(transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+}
+.card {
+  background: rgb(30 30 34 / 0.92);
+}
+
 .sheet {
   transition:
     translate 0.32s cubic-bezier(0.2, 0.9, 0.25, 1),

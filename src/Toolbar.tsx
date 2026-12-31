@@ -1,10 +1,14 @@
 import { SORTS, type Sort } from './find.ts'
-import { Plus, Search, SortIcon } from './icons.tsx'
+import { Bubbles, Cards, Plus, Search, SortIcon } from './icons.tsx'
 
-export const pill = 'glass frost flex h-11 items-center gap-2.5 rounded-full px-4.5 text-[15px] font-medium hover:border-white/40'
+export const pill = 'glass frost flex h-11 items-center shrink-0 gap-2.5 rounded-full px-4.5 text-[15px] font-medium whitespace-nowrap hover:border-white/40'
 const quiet = 'relative flex h-11 items-center rounded-full text-white/60 hover:text-white has-focus-visible:text-white'
 
+export type View = 'orbit' | 'list'
+
 type Props = {
+  view: View
+  onView: (view: View) => void
   query: string
   onQuery: (query: string) => void
   nothingFound: boolean
@@ -14,12 +18,16 @@ type Props = {
   onNew: () => void
 }
 
-export function Toolbar({ query, onQuery, nothingFound, sort, canRank, onSort, onNew }: Props) {
+export function Toolbar({ view, onView, query, onQuery, nothingFound, sort, canRank, onSort, onNew }: Props) {
   const sorts = (Object.keys(SORTS) as Sort[]).filter((key) => canRank || key === 'new' || key === 'old')
+  const other = view === 'list' ? { view: 'orbit', label: 'Cloud view', icon: <Bubbles /> } as const : { view: 'list', label: 'List view', icon: <Cards /> } as const
   return (
-    <div className="absolute inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] mx-auto flex w-fit flex-col items-center gap-3">
+    <div className="absolute inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] mx-auto flex w-fit max-w-full flex-col items-center px-3 gap-3">
       <p role="status" className="text-[15px] text-white/75">{nothingFound && 'No clouds found'}</p>
-      <div className="flex items-center gap-1.5">
+      <div className="flex max-w-full items-center gap-1.5">
+        <button type="button" title={other.label} aria-label={other.label} onClick={() => onView(other.view)} className={`${quiet} w-11 shrink-0 justify-center`}>
+          {other.icon}
+        </button>
         {/* Just an icon until it's focused or holds a search. */}
         <label
           title="Search"
@@ -41,7 +49,7 @@ export function Toolbar({ query, onQuery, nothingFound, sort, canRank, onSort, o
         <button type="button" className={pill} onClick={onNew}>
           <Plus /> New cloud
         </button>
-        <label title={`Sort: ${SORTS[sort]}`} className={`${quiet} w-11 justify-center`}>
+        <label title={`Sort: ${SORTS[sort]}`} className={`${quiet} w-11 shrink-0 justify-center`}>
           <SortIcon />
           {/* The system's own menu, laid invisibly over the icon. */}
           <select

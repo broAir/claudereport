@@ -8,6 +8,8 @@
 - [ ] Protect main: require the Check workflow
 
 ## Done
+- [x] Switch between orbiting clouds and a list of cards
+- [x] More reports live: deleted data, sabotage, research ideas
 - [x] First scouted reports live: biology, math, Amazon
 - [x] Removed the 13 starter reports
 - [x] Scouting instructions for agents (scout/AGENTS.md)

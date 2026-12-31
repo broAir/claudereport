@@ -1,4 +1,4 @@
-import { editCloudUrl, type Cloud, type Tally, type Vote } from './cloud.ts'
+import { editCloudUrl, host, type Cloud, type Tally, type Vote } from './cloud.ts'
 import { Out, Plus, Thumb } from './icons.tsx'
 import { Sheet } from './Sheet.tsx'
 
@@ -46,7 +46,7 @@ export function CloudSheet({ cloud, tally, mine, onVote, onClose }: Props) {
             <a href={source.url} target="_blank" rel="noreferrer nofollow ugc" className="flex items-center gap-3 px-4 py-3 hover:bg-white/8">
               <span className="min-w-0 flex-1">
                 <span className="block text-[15px] leading-snug">{source.title}</span>
-                <span className="mt-0.5 block truncate text-[13px] text-white/55">{new URL(source.url).hostname.replace(/^www\./, '')}</span>
+                <span className="mt-0.5 block truncate text-[13px] text-white/55">{host(source.url)}</span>
               </span>
               <Out />
             </a>

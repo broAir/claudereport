@@ -27,4 +27,6 @@ export function newCloudUrl(title: string, source: Source, taken: string[], repo
 /** Every cloud has its own page, so it can be linked, shared and found. */
 export const cloudPath = (slug: string) => `${import.meta.env.BASE_URL}clouds/${slug}/`
 
+export const host = (url: string) => new URL(url).hostname.replace(/^www\./, '')
+
 export const editCloudUrl = (slug: string) => `${REPO_URL}/edit/main/clouds/${slug}.json`

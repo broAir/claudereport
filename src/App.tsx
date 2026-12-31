@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import clouds from 'virtual:clouds'
 import * as api from './api.ts'
-import { cloudPath, HOME_TITLE, pageTitle, type Tally, type Vote } from './cloud.ts'
+import { cloudPath, HOME_TITLE, pageTitle, type Cloud, type Tally, type Vote } from './cloud.ts'
 import { CloudSheet } from './CloudSheet.tsx'
 import type { Creature } from './creature.ts'
 import { search, sortClouds, type Sort } from './find.ts'
 import { GitHub } from './icons.tsx'
+import { List } from './List.tsx'
 import { NewCloudSheet } from './NewCloudSheet.tsx'
 import { Orbit, reducedMotion } from './Orbit.tsx'
 import { Stars } from './Stars.tsx'
-import { pill, Toolbar } from './Toolbar.tsx'
+import { pill, Toolbar, type View } from './Toolbar.tsx'
 
 const NONE: Tally = { up: 0, down: 0 }
+const NO_CLOUDS: Cloud[] = []
+const VIEW = 'claudereport-view'
 
 /** The tally after one person's vote moves from `before` to `after`. */
 const shift = (tally: Tally, before: Vote, after: Vote): Tally => ({
@@ -31,6 +34,8 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
   const [ordered, setOrdered] = useState(() => sortClouds(clouds, 'new', {}))
   const [query, setQuery] = useState('')
   const found = useMemo(() => search(ordered, query), [ordered, query])
+  // Remembered, so signing in or coming back keeps it.
+  const [view, setView] = useState<View>(() => (localStorage.getItem(VIEW) === 'list' ? 'list' : 'orbit'))
   const [error, setError] = useState('')
   const canvas = useRef<HTMLCanvasElement>(null)
   const creature = useRef<Creature | null>(null)
@@ -147,7 +152,9 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
   return (
     <>
       <Stars />
-      <Orbit clouds={found} tallies={tallies} paused={sheetOpen || query !== ''} onOpen={show} canvas={canvas} />
+      <Orbit clouds={view === 'list' ? NO_CLOUDS : found} tallies={tallies} paused={sheetOpen || query !== ''} onOpen={show} canvas={canvas} />
+      {/* A new search or order starts again from the top. */}
+      {view === 'list' && <List key={`${sort} ${query}`} clouds={found} tallies={tallies} onOpen={show} />}
 
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4 md:p-6 [&>button]:pointer-events-auto">
         <h1 className="text-lg font-semibold tracking-tight">claudereport</h1>
@@ -165,6 +172,11 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
       </header>
 
       <Toolbar
+        view={view}
+        onView={(next) => {
+          localStorage.setItem(VIEW, next)
+          setView(next)
+        }}
         query={query}
         onQuery={setQuery}
         nothingFound={found.length === 0}

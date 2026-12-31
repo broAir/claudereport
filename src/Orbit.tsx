@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type RefObject } from 'react'
-import { cloudPath, type Cloud, type Tally } from './cloud.ts'
+import type { Cloud, Tally } from './cloud.ts'
+import { CloudLink } from './CloudLink.tsx'
 import { lap, layoutFor, nextHidden, place, slotsFor } from './orbit.ts'
 
 const SPEED = 0.07 // radians a second
@@ -149,17 +150,12 @@ export function Orbit({ clouds, tallies, paused, onOpen, canvas }: Props) {
       {slots.map((_, i) => {
         const cloud = clouds[shown[i]]
         return cloud && (
-          <a
+          <CloudLink
             key={i}
-            href={cloudPath(cloud.slug)}
+            slug={cloud.slug}
+            onOpen={onOpen}
             draggable={false}
             ref={(el) => void (bubbles.current[i] = el)}
-            onClick={(e) => {
-              // Leave "open in new tab" and friends to the browser.
-              if (e.metaKey || e.ctrlKey || e.shiftKey) return
-              e.preventDefault()
-              onOpen(cloud.slug)
-            }}
             onPointerEnter={(e) => e.pointerType === 'mouse' && (motion.current.hover = true)}
             onPointerLeave={() => (motion.current.hover = false)}
             onFocus={(e) => {
@@ -172,7 +168,7 @@ export function Orbit({ clouds, tallies, paused, onOpen, canvas }: Props) {
           >
             {cloud.title}
             {tallies && <Count tally={tallies[cloud.slug] ?? { up: 0, down: 0 }} />}
-          </a>
+          </CloudLink>
         )
       })}
     </main>
