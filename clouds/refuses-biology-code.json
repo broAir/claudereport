@@ -1,0 +1,10 @@
+{
+  "title": "Refuses harmless biology code",
+  "sources": [
+    {
+      "title": "Tell HN: Opus 5.5 refuses to work on any “biology-adjacent” code",
+      "url": "https://news.ycombinator.com/item?id=50968353",
+      "note": "A biomedical researcher reports in December 2026 that Opus 5.5 stopped working on code for routine blood cell analysis and flagged the sessions as a biology risk. A university IT worker describes similar trouble in the replies."
+    }
+  ]
+}
