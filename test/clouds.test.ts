@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -94,21 +94,21 @@ describe('after a merge and on a pull request', () => {
   function summarize(dir: string, copilot: string) {
     const bin = mkdtempSync(join(tmpdir(), 'bin-'))
     // Like the real one, it never sees piped text when -p is used.
-    const ignoresPipe = 'case " $* " in *" -p "*) exec </dev/null;; esac'
-    writeFileSync(join(bin, 'copilot'), `#!/bin/sh\n${ignoresPipe}\n${copilot}\n`)
+    const readsPipe = 'case " $* " in *" -p "*) ;; *) cat > "$SEEN";; esac'
+    writeFileSync(join(bin, 'copilot'), `#!/bin/sh\n${readsPipe}\n${copilot}\n`)
     chmodSync(join(bin, 'copilot'), 0o755)
     return spawnSync(process.execPath, [join(root, 'scripts/summarize.ts')], {
       cwd: dir,
       encoding: 'utf8',
       env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, SEEN: join(bin, 'seen') },
-    }).stdout + (copilot.includes('SEEN') ? readFileSync(join(bin, 'seen'), 'utf8') : '')
+    }).stdout + (existsSync(join(bin, 'seen')) ? readFileSync(join(bin, 'seen'), 'utf8') : '')
   }
 
   test('describes a new cloud from its sources and leaves the rest alone', () => {
     const { dir, commit } = repo()
     writeCloud(dir, fresh)
     commit()
-    const out = summarize(dir, 'cat > "$SEEN"; echo "DESCRIPTION: Claude did a fresh new thing."')
+    const out = summarize(dir, 'echo "DESCRIPTION: Claude did a fresh new thing."')
     expect(out).toContain('1 of 2 clouds')
     expect(out).toContain('NOTE: The note text')
     expect(read(dir, 'fresh')).toEqual({ ...fresh, description: 'Claude did a fresh new thing.' })
