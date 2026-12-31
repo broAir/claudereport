@@ -1,15 +1,13 @@
 # Tasks
 
 ## Now
-- [ ] Add the Copilot token
+- [ ] Verify the site in Google Search Console and submit sitemap.xml
 
 ## Next
-- [ ] Add the site to Google Search Console and submit sitemap.xml
-- [ ] First real merge: check the Copilot description end to end
-- [ ] First real GitHub sign-in on the live site
 - [ ] Protect main: require the Check workflow
 
 ## Done
+- [x] Copilot descriptions working, checked on the first merged report
 - [x] Voting and GitHub sign-in switched on
 - [x] Instructions for any agent (AGENTS.md, llms.txt)
 - [x] One JSON file per report, reporter filled in after merge
