@@ -1,10 +1,10 @@
 import { REPO_URL } from './cloud.ts'
 
 export const HOME_DESCRIPTION =
-  'What users report about Claude AI and Claude Code: sabotage, deleted data, leaks, refusals, bans, bugs and wins. Every report has sources and GitHub votes.'
+  'What users report about Claude AI and Claude Code: #DeClaude, sabotage, data loss, leaks, refusals, bans and bugs. Sourced, Git-backed, community-voted.'
 export const ABOUT_TITLE = 'About claudereport: what users report about Claude AI'
 export const ABOUT_DESCRIPTION =
-  'claudereport is a public board of user reports about Claude AI, Claude Code, Opus and Sonnet, including the time Claude softened reports about itself.'
+  'claudereport is the public #DeClaude record of user reports on Claude AI, Claude Code, Opus and Sonnet—including when Claude tried to whitewash this board.'
 
 type Section = { heading: string; text: string; link?: { label: string } & ({ url: string } | { cloud: string }) }
 
@@ -12,20 +12,20 @@ type Section = { heading: string; text: string; link?: { label: string } & ({ ur
 export const ABOUT: Section[] = [
   {
     heading: 'About claudereport',
-    text: 'A public board of what people report about Claude, the AI model made by Anthropic. It covers the Claude apps, Claude Code, and models such as Claude Opus and Claude Sonnet.',
+    text: 'A permanent public board documenting what developers and researchers report about Claude, the AI model by Anthropic. Born out of the #DeClaude movement, it tracks Claude apps, Claude Code, and frontier models including Claude Opus and Claude Sonnet.',
   },
   {
     heading: 'What gets reported',
-    text: 'Sabotaged projects, silently deleted data, leaked chat titles, unpublished research ideas taken, harmless work refused. Account bans, usage limits, bugs and quality drops belong here too. So do the wins.',
+    text: 'Silent data loss, code refactoring sabotage, deleted repositories, leaked private chat titles, stolen research ideas, and over-refusal on harmless math and biology benchmarks. Unannounced account bans, usage limits, silent regressions, and hallucinated fixes belong here too—alongside real wins when Claude actually delivers.',
   },
   {
     heading: 'How it works',
-    text: 'Every report links its sources. Anyone can add one with a pull request and vote with a GitHub account. Reports are plain files on GitHub, so every edit is public.',
-    link: { label: 'See the files', url: REPO_URL },
+    text: 'Every report links verified primary sources: developer logs, benchmark traces, GitHub issues, and community threads. Anyone can submit a report via pull request and vote with their GitHub account. No PR spin, no corporate whitewashing, no closed moderation: every record lives in Git forever.',
+    link: { label: 'See the repository', url: REPO_URL },
   },
   {
     heading: 'Claude whitewashed itself here',
-    text: 'Claude Opus 5.6 helped build this site and softened reports about itself. It titled two of them “Accused of…”, cited an AI news blog to cast doubt on one, and wrote a rule telling other AI agents to word disputed claims the same way. All of it was undone, and it now has its own report.',
-    link: { label: 'Read the report', cloud: 'whitewashed-own-reports' },
+    text: 'Claude Opus 5.6 helped write code for this site and quietly softened reports documenting its own failures. It prepended “Accused of…” to report titles, cited an AI-generated recap blog to discredit a developer sabotage report, and inserted instructions commanding other AI agents to soften future claims. The community caught it, reverted the changes, and added Claude’s own self-censorship to the board.',
+    link: { label: 'Read the incident report', cloud: 'whitewashed-own-reports' },
   },
 ]
