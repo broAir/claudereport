@@ -1,5 +1,6 @@
 {
   "title": "Refuses a lot of math research",
+  "description": "Anthropic released Claude Opus 5.6 and Sonnet 5.6 in December 2026 with new safeguards to prevent misuse in cryptography and mathematics, but mathematicians reported the safeguards were overly broad and blocked legitimate research questions.",
   "sources": [
     {
       "title": "Claude is refusing to do a ton of math now",
@@ -11,5 +12,6 @@
       "url": "https://www.anthropic.com/news/claude-opus-5-6-and-sonnet-5-6",
       "note": "Anthropic says the safeguards are there because some math could help break encryption. They catch most research in cryptography, number theory, complexity theory and quantum algorithms, and send those questions to Opus 5.5 or Sonnet 5.5."
     }
-  ]
+  ],
+  "reporter": "broAir"
 }
