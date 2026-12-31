@@ -14,7 +14,7 @@ Read [`../AGENTS.md`](../AGENTS.md) first. It covers the file format, checks, an
    gh pr list --repo broAir/claudereport --state open --limit 100 --json title,files
    ```
 
-3. Search the places below. Cover the last 14 days unless your user names a period.
+3. Search the places below (or run `npm run scout -- --days 14` to gather and deduplicate candidate stories automatically). Cover the last 14 days unless your user names a period.
 4. Open every promising post, read it and its top replies, and follow links back to the primary source.
 5. Sort each find: **new report**, **source for an existing report**, or **skip**.
 6. Show your user the shortlist in the format at the end. Wait for their OK, unless they already told you to submit.
