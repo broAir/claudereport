@@ -106,7 +106,7 @@ Ask: would a reader say "that's the same thing"?
 
 ## Writing it
 
-- **Title**: what Claude did, 32 characters at most, no hype. "Refuses harmless biology code", not "Claude is broken". If only the reporters say so, don't state more than they show.
+- **Title**: what Claude did, 32 characters at most, no hype. "Refuses harmless biology code", not "Claude is broken". If only the reporters say so, don't state more than they show. For a disputed claim, start with "Accused of" and add a source that checks it or gives the other side.
 - **Sources**: the original first, then the discussion. Use permanent links without tracking parameters.
 - **Note**: always write one, in your own words. The description is written from it when the page can't be read, as on Reddit, X and many news sites. Say who reports it, what happened, which model, and when. Make claims sound like claims: "A biomedical researcher reports that…". Leave out usernames and don't copy the post.
 
