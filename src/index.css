@@ -52,11 +52,11 @@
   backdrop-filter: blur(16px) saturate(1.6);
 }
 
-/* Cards fade out at the header and toolbar instead of being cut off. */
-.cards {
+/* The list fades out at the header and toolbar instead of being cut off. */
+.fade-ends {
   mask-image: linear-gradient(transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
 }
-.card {
+.rows {
   background: rgb(30 30 34 / 0.92);
 }
 

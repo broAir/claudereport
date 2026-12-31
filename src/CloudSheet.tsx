@@ -1,7 +1,8 @@
 import { editCloudUrl, host, type Cloud, type Tally, type Vote } from './cloud.ts'
-import { Out, Plus, Thumb } from './icons.tsx'
+import { Out, Plus } from './icons.tsx'
 import { Sheet } from './Sheet.tsx'
 import { TagButton } from './TagButton.tsx'
+import { VoteButton } from './VoteButton.tsx'
 
 type Props = {
   cloud: Cloud
@@ -10,25 +11,6 @@ type Props = {
   onVote: (value: 1 | -1) => void
   onTag: (tag: string) => void
   onClose: () => void
-}
-
-function VoteButton({ value, count, active, onVote }: { value: 1 | -1; count: number; active: boolean; onVote: Props['onVote'] }) {
-  const up = value === 1
-  const tone = up ? 'text-up' : 'text-down'
-  const fill = up ? 'bg-up/20 ring-up/60' : 'bg-down/20 ring-down/60'
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      aria-label={`${up ? 'Thumbs up' : 'Thumbs down'}, ${count}`}
-      onClick={() => onVote(value)}
-      className={`flex h-13 flex-1 items-center justify-center gap-2.5 rounded-2xl text-lg font-semibold tabular-nums transition-transform active:scale-95 ${tone} ${active ? `${fill} ring-1` : 'bg-white/8 hover:bg-white/14'}`}
-    >
-      <Thumb down={!up} filled={active} />
-      {up ? '+' : '−'}
-      {count}
-    </button>
-  )
 }
 
 export function CloudSheet({ cloud, tally, mine, onVote, onTag, onClose }: Props) {

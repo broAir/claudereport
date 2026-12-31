@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { host, type Cloud, type Tally } from './cloud.ts'
+import type { Cloud, Tally, Vote } from './cloud.ts'
 import { CloudLink } from './CloudLink.tsx'
-import { Count } from './Orbit.tsx'
 import { TagButton } from './TagButton.tsx'
 import { allTags } from './tags.ts'
+import { VoteButton } from './VoteButton.tsx'
 
 const TAGS_SHOWN = 12
 
@@ -11,14 +11,16 @@ type Props = {
   clouds: Cloud[]
   everyCloud: Cloud[]
   tallies: Record<string, Tally> | null
+  mine: Record<string, Vote>
   /** The tag being filtered by, if any. */
   tag: string | null
   onTag: (tag: string | null) => void
+  onVote: (slug: string, value: 1 | -1) => void
   onOpen: (slug: string) => void
 }
 
-/** Every cloud as a card, scrolling over the creature between the header and the toolbar. */
-export function List({ clouds, everyCloud, tallies, tag, onTag, onOpen }: Props) {
+/** Every title with its votes, one per row, scrolling over the creature between the header and the toolbar. */
+export function List({ clouds, everyCloud, tallies, mine, tag, onTag, onVote, onOpen }: Props) {
   const scroller = useRef<HTMLDivElement>(null)
   const tags = useMemo(() => allTags(everyCloud).slice(0, TAGS_SHOWN), [everyCloud])
   // A new search or order starts again from the top.
@@ -27,8 +29,8 @@ export function List({ clouds, everyCloud, tallies, tag, onTag, onOpen }: Props)
   }, [clouds])
 
   return (
-    <div ref={scroller} className="cards absolute inset-x-0 top-18 bottom-20 overflow-y-auto overscroll-contain px-4 py-6 md:top-20 md:bottom-22 md:px-6">
-      <div className="mx-auto max-w-5xl">
+    <div ref={scroller} className="fade-ends absolute inset-x-0 top-18 bottom-20 overflow-y-auto overscroll-contain px-4 py-6 md:top-20 md:bottom-22">
+      <div className="mx-auto max-w-2xl">
         <ul aria-label="Tags" className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
           {tags.map((name) => (
             <li key={name} className="shrink-0">
@@ -36,34 +38,26 @@ export function List({ clouds, everyCloud, tallies, tag, onTag, onOpen }: Props)
             </li>
           ))}
         </ul>
-        <ul aria-label="Clouds" className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
-          {clouds.map((cloud) => (
-            <li key={cloud.slug} className="glass card relative flex flex-col rounded-3xl p-5 hover:border-white/40">
-              {/* The link covers the whole card; the tags sit above it. */}
-              <h2 className="text-[17px] leading-snug font-semibold text-balance">
-                <CloudLink slug={cloud.slug} onOpen={onOpen} className="outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:outline-2 focus-visible:after:outline-white">
-                  {cloud.title}
-                </CloudLink>
-              </h2>
-              {cloud.description && <p className="mt-2 text-[15px] leading-relaxed text-white/75">{cloud.description}</p>}
-              <div className="mt-auto pt-4">
-                {cloud.tags && (
-                  <ul aria-label="Tags" className="mb-3 flex flex-wrap gap-1.5">
-                    {cloud.tags.map((name) => (
-                      <li key={name} className="relative z-1">
-                        <TagButton small tag={name} active={name === tag} onClick={() => onTag(name === tag ? null : name)} />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <p className="flex items-center justify-between gap-3 text-[13px] text-white/60">
-                  <span className="truncate">{[...new Set(cloud.sources.map((source) => host(source.url)))].join(', ')}</span>
-                  {tallies && <Count tally={tallies[cloud.slug] ?? { up: 0, down: 0 }} />}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
+        {clouds.length > 0 && (
+          <ul aria-label="Clouds" className="glass rows mt-3 divide-y divide-white/10 overflow-hidden rounded-3xl">
+            {clouds.map(({ slug, title }) => {
+              const { up, down } = tallies?.[slug] ?? { up: 0, down: 0 }
+              return (
+                <li key={slug} className="flex items-center gap-2 pr-3 hover:bg-white/5">
+                  <CloudLink slug={slug} onOpen={onOpen} className="flex min-h-16 flex-1 items-center py-2 pl-5 text-[17px] leading-snug font-medium text-balance -outline-offset-4!">
+                    {title}
+                  </CloudLink>
+                  {tallies && (
+                    <>
+                      <VoteButton small value={1} count={up} active={mine[slug] === 1} onVote={(value) => onVote(slug, value)} />
+                      <VoteButton small value={-1} count={down} active={mine[slug] === -1} onVote={(value) => onVote(slug, value)} />
+                    </>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        )}
       </div>
     </div>
   )
