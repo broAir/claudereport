@@ -1,5 +1,6 @@
 {
   "title": "Hidden device scan in Desktop",
+  "description": "Claude Desktop ran a hidden fraud prevention test that collected device identifiers, hardware details, and system settings from users without clear disclosure between December 15-27, 2026. Anthropic subsequently removed the code and deleted the collected data.",
   "tags": [
     "desktop",
     "leak",
@@ -26,5 +27,6 @@
       "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
       "note": "Anthropic's official notice stating it removed a fraud prevention test run across fewer than 10% of Free, Pro, Max, and Ultra accounts and deleted the collected data."
     }
-  ]
+  ],
+  "reporter": "broAir"
 }
