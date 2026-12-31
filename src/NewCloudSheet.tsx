@@ -1,10 +1,12 @@
-import { useState, type FormEvent, type InputHTMLAttributes } from 'react'
+import { useMemo, useState, type FormEvent, type InputHTMLAttributes } from 'react'
 import { newCloudUrl, TITLE_MAX, type Cloud } from './cloud.ts'
 import { similar } from './find.ts'
 import { GitHub, Plus } from './icons.tsx'
 import { Sheet } from './Sheet.tsx'
+import { TagButton } from './TagButton.tsx'
+import { allTags, tagsFrom, TAGS_MAX } from './tags.ts'
 
-function Field({ label, hint, ...input }: { label: string; hint?: string } & InputHTMLAttributes<HTMLInputElement>) {
+function Field({ label, hint, required = true, ...input }: { label: string; hint?: string } & InputHTMLAttributes<HTMLInputElement>) {
   return (
     <label className="block px-4 py-2.5">
       <span className="flex justify-between text-[13px] text-white/55">
@@ -12,12 +14,14 @@ function Field({ label, hint, ...input }: { label: string; hint?: string } & Inp
         {hint && <span className="tabular-nums">{hint}</span>}
       </span>
       {/* 16px text stops iOS zooming in on focus. */}
-      <input {...input} required className="mt-0.5 w-full bg-transparent text-base text-white outline-none" />
+      <input {...input} required={required} className="mt-0.5 w-full bg-transparent text-base text-white outline-none" />
     </label>
   )
 }
 
 type Props = { clouds: Cloud[]; reporter?: string; startWith: string; onOpen: (slug: string) => void; onClose: () => void }
+
+const SUGGESTED = 8
 
 const clip = (title: string) => [...title].slice(0, TITLE_MAX).join('')
 
@@ -25,12 +29,15 @@ export function NewCloudSheet({ clouds, reporter, startWith, onOpen, onClose }: 
   const [title, setTitle] = useState(clip(startWith))
   const [url, setUrl] = useState('')
   const [name, setName] = useState('')
+  const [tagText, setTagText] = useState('')
+  const tags = tagsFrom(tagText)
+  const suggested = useMemo(() => allTags(clouds).slice(0, SUGGESTED), [clouds])
   const length = [...title].length
   const matches = similar(title, [url], clouds).slice(0, 2)
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    open(newCloudUrl(title.trim(), { title: name.trim(), url: url.trim() }, clouds.map((cloud) => cloud.slug), reporter), '_blank', 'noopener')
+    open(newCloudUrl(title.trim(), tags, { title: name.trim(), url: url.trim() }, clouds.map((cloud) => cloud.slug), reporter), '_blank', 'noopener')
     onClose()
   }
 
@@ -48,7 +55,15 @@ export function NewCloudSheet({ clouds, reporter, startWith, onOpen, onClose }: 
           />
           <Field label="Source link" type="url" inputMode="url" placeholder="https://" pattern="https://.+" value={url} onChange={(e) => setUrl(e.target.value)} />
           <Field label="Source name" maxLength={120} pattern=".*\S.*" value={name} onChange={(e) => setName(e.target.value)} />
+          <Field label="Tags" hint={`${tags.length}/${TAGS_MAX}`} required={false} autoCapitalize="none" value={tagText} onChange={(e) => setTagText(e.target.value)} />
         </div>
+        <ul aria-label="Tags in use" className="mt-3 flex flex-wrap gap-2">
+          {suggested.map((tag) => (
+            <li key={tag}>
+              <TagButton tag={tag} active={tags.includes(tag)} onClick={() => setTagText((tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag]).join(', '))} />
+            </li>
+          ))}
+        </ul>
         {matches.length > 0 && (
           <div className="mt-4">
             <p className="px-4 text-[13px] text-white/55">Already here?</p>

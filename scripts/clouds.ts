@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { TITLE_MAX, type Cloud } from '../src/cloud.ts'
+import { TAG_MAX, TAGS_MAX, tidyTag } from '../src/tags.ts'
 
 export const DESCRIPTION_MAX = 280
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -30,6 +31,16 @@ function checkUrl(value: unknown, field: string, errors: string[]) {
   }
 }
 
+function checkTags(tags: unknown, errors: string[]) {
+  if (!Array.isArray(tags) || tags.length < 1 || tags.length > TAGS_MAX) return void errors.push(`tags must list 1 to ${TAGS_MAX} tags`)
+  for (const tag of tags) {
+    if (typeof tag !== 'string' || !tag || tag !== tidyTag(tag)) {
+      errors.push(`tag ${JSON.stringify(tag)} must be lowercase letters, numbers, dots and single spaces, ${TAG_MAX} characters at most`)
+    }
+  }
+  if (new Set(tags).size !== tags.length) errors.push('tags repeats a tag')
+}
+
 /** Returns every problem in a cloud file; an empty list means it is valid. */
 export function checkCloud(slug: string, data: unknown): string[] {
   const errors: string[] = []
@@ -37,10 +48,11 @@ export function checkCloud(slug: string, data: unknown): string[] {
   if (!isObject(data)) return [...errors, 'file must contain a title and sources']
 
   for (const key of Object.keys(data)) {
-    if (!['title', 'description', 'sources', 'reporter'].includes(key)) errors.push(`unknown field "${key}"`)
+    if (!['title', 'description', 'tags', 'sources', 'reporter'].includes(key)) errors.push(`unknown field "${key}"`)
   }
   checkText(data.title, TITLE_MAX, 'title', errors)
   if (data.description !== undefined) checkText(data.description, DESCRIPTION_MAX, 'description', errors)
+  if (data.tags !== undefined) checkTags(data.tags, errors)
   if (data.reporter !== undefined && !GITHUB_NAME.test(String(data.reporter))) errors.push('reporter must be a GitHub username')
 
   const { sources } = data
@@ -91,8 +103,8 @@ export const cloudsOrThrow = (root: string) => {
   return clouds
 }
 
-export function writeCloud(root: string, { slug, title, description, sources, reporter }: CloudFile) {
-  writeFileSync(join(root, 'clouds', `${slug}.json`), JSON.stringify({ title, description, sources, reporter }, null, 2) + '\n')
+export function writeCloud(root: string, { slug, title, description, tags, sources, reporter }: CloudFile) {
+  writeFileSync(join(root, 'clouds', `${slug}.json`), JSON.stringify({ title, description, tags, sources, reporter }, null, 2) + '\n')
 }
 
 export const git = (root: string, ...args: string[]) => spawnSync('git', args, { cwd: root, encoding: 'utf8' }).stdout ?? ''

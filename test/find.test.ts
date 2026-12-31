@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { loadSite } from '../scripts/clouds.ts'
+import { allTags } from '../src/tags.ts'
 import { samePage, sameTitle, search, similar, sortClouds } from '../src/find.ts'
 
 const clouds = loadSite(join(import.meta.dirname, 'fixtures'))
@@ -15,6 +16,15 @@ describe('search', () => {
     expect(search(clouds, 'zebra')).toEqual([])
     expect(search(clouds, '  ')).toBe(clouds)
   })
+})
+
+test('finds clouds by tag', () => {
+  const tagged = [['maths', 'opus 5.5'], ['maths', 'opus 5.6'], undefined].map((tags, i) => ({ slug: `${i}`, title: `At 5.6 opus, ${i}`, tags, sources: [], added: i }))
+  expect(allTags(tagged)).toEqual(['maths', 'opus 5.5', 'opus 5.6'])
+  expect(slugs(search(tagged, '#opus 5.6'))).toEqual(['1'])
+  expect(slugs(search(tagged, '#Opus'))).toEqual(['0', '1'])
+  expect(slugs(search(tagged, 'maths'))).toEqual(['0', '1'])
+  expect(search(tagged, '#zebra')).toEqual([])
 })
 
 test('sorts by date, score and how split the votes are', () => {

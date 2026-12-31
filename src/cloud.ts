@@ -3,7 +3,7 @@ export const HOME_TITLE = 'Claude AI reports: bugs, wins and weird moments | cla
 export const pageTitle = (cloud: Cloud) => `${cloud.title} | Claude AI report`
 
 export type Source = { title: string; url: string; note?: string }
-export type Cloud = { slug: string; title: string; description?: string; sources: Source[]; reporter?: string; added: number }
+export type Cloud = { slug: string; title: string; description?: string; tags?: string[]; sources: Source[]; reporter?: string; added: number }
 export type Tally = { up: number; down: number }
 export type Vote = 1 | -1 | 0
 
@@ -18,8 +18,8 @@ export function slugify(title: string, taken: string[]) {
 }
 
 /** GitHub's new-file page with the cloud filled in. It forks and opens a pull request for visitors. */
-export function newCloudUrl(title: string, source: Source, taken: string[], reporter?: string) {
-  const file = JSON.stringify({ title, sources: [source], reporter }, null, 2) + '\n'
+export function newCloudUrl(title: string, tags: string[], source: Source, taken: string[], reporter?: string) {
+  const file = JSON.stringify({ title, tags: tags.length ? tags : undefined, sources: [source], reporter }, null, 2) + '\n'
   const query = new URLSearchParams({ filename: `clouds/${slugify(title, taken)}.json`, value: file })
   return `${REPO_URL}/new/main?${query}`
 }

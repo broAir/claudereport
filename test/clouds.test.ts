@@ -6,6 +6,7 @@ import { describe, expect, test } from 'vitest'
 import { checkCloud, git, readClouds, writeCloud, type CloudFile } from '../scripts/clouds.ts'
 import { cleanReply, htmlToText } from '../scripts/summarize.ts'
 import { newCloudUrl, slugify } from '../src/cloud.ts'
+import { tagsFrom } from '../src/tags.ts'
 
 const root = join(import.meta.dirname, '..')
 const source = { title: 'A post', url: 'https://example.com/a' }
@@ -25,6 +26,10 @@ describe('cloud files', () => {
     ['same link twice', { title: 'Hi', sources: [source, source] }, 'repeats a link'],
     ['281 character description', { title: 'Hi', description: 'x'.repeat(281), sources: [source] }, '281 characters'],
     ['a link as reporter', { title: 'Hi', reporter: 'a/../b', sources: [source] }, 'GitHub username'],
+    ['no tags in the list', { title: 'Hi', tags: [], sources: [source] }, '1 to 6 tags'],
+    ['a tag in capitals', { title: 'Hi', tags: ['Opus 5.6'], sources: [source] }, 'lowercase'],
+    ['a tag that is not text', { title: 'Hi', tags: [5], sources: [source] }, 'tag 5 must be'],
+    ['the same tag twice', { title: 'Hi', tags: ['maths', 'maths'], sources: [source] }, 'repeats a tag'],
     ['made-up field', { title: 'Hi', votes: 99, sources: [source] }, 'unknown field'],
     ['a plain string', 'Hi', 'must contain'],
   ])('rejects %s', (_, data, message) => {
@@ -43,9 +48,9 @@ describe('cloud files', () => {
 describe('new cloud link', () => {
   test('makes a file that passes the check, whatever the title', () => {
     const title = 'It\'s: "odd" # {yes} – ok'
-    const url = new URL(newCloudUrl(title, source, [], 'octocat'))
+    const url = new URL(newCloudUrl(title, tagsFrom('Opus 5.6, #Maths,, maths, Claude-Code, a tag that is far too long'), source, [], 'octocat'))
     const data = JSON.parse(url.searchParams.get('value')!)
-    expect(data).toEqual({ title, sources: [source], reporter: 'octocat' })
+    expect(data).toEqual({ title, tags: ['opus 5.6', 'maths', 'claude code', 'a tag that is far to'], sources: [source], reporter: 'octocat' })
     expect(checkCloud(slugify(title, []), data)).toEqual([])
   })
 
@@ -72,7 +77,7 @@ describe('descriptions', () => {
 })
 
 describe('after a merge and on a pull request', () => {
-  const old: CloudFile = { slug: 'old', title: 'Found 22 Firefox bugs', description: 'Claude found bugs in Firefox.', sources: [source], reporter: 'ann' }
+  const old: CloudFile = { slug: 'old', title: 'Found 22 Firefox bugs', description: 'Claude found bugs in Firefox.', tags: ['maths', 'opus 5.6'], sources: [source], reporter: 'ann' }
   const fresh: CloudFile = { slug: 'fresh', title: 'Fresh', sources: [{ title: 'Local', url: 'https://localhost:1/x', note: 'The note text' }] }
 
   /** A small git repo with one described cloud on main. */
@@ -148,7 +153,9 @@ describe('after a merge and on a pull request', () => {
     return { ok: run.status === 0, out: run.stdout + run.stderr }
   }
 
-  test('accepts a new cloud and a new source', () => {
+  test('accepts a new cloud, a new source and new tags', () => {
+    expect(checkPr((dir) => writeCloud(dir, { ...old, tags: ['maths', 'coding'] }))).toEqual({ ok: true, out: '' })
+    expect(checkPr((dir) => writeCloud(dir, { ...fresh, tags: ['opus 5.5', 'opus 5.6'] }))).toEqual({ ok: true, out: '' })
     expect(checkPr((dir) => writeCloud(dir, { ...fresh, reporter: 'Bob' }))).toEqual({ ok: true, out: '' })
     expect(checkPr((dir) => writeCloud(dir, { ...old, sources: [source, fresh.sources[0]] }))).toEqual({ ok: true, out: '' })
   })
@@ -158,6 +165,7 @@ describe('after a merge and on a pull request', () => {
     ['a handwritten description', { ...fresh, description: 'Mine.' }, 'Remove the description'],
     ['an edited description', { ...old, description: 'Mine.' }, 'Leave the description'],
     ["someone else's name", { ...fresh, reporter: 'ann' }, 'The reporter must be you, bob'],
+    ['another spelling of a tag', { ...fresh, tags: ['math'] }, 'Use the tag "maths"'],
     ['a changed reporter', { ...old, reporter: 'bob' }, 'Leave the reporter'],
   ])('refuses %s', (_, cloud, message) => {
     const { ok, out } = checkPr((dir) => writeCloud(dir, cloud))

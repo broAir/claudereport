@@ -77,11 +77,12 @@ export function cloudPage(template: string, site: string, clouds: Cloud[], cloud
         image: `${site}og.jpg`,
         about: { '@type': 'SoftwareApplication', name: 'Claude', applicationCategory: 'AI assistant' },
         citation: cloud.sources.map((source) => ({ '@type': 'CreativeWork', name: source.title, url: source.url })),
+        ...(cloud.tags && { keywords: cloud.tags.join(', ') }),
         ...(cloud.added && { datePublished: day(cloud.added) }),
         ...(reporter && { author: { '@type': 'Person', name: cloud.reporter, url: reporter } }),
       }),
     ],
-    `<article class="static"><h1>${escape(cloud.title)}</h1><p>${escape(description)}</p><h2>Sources</h2><ul>${cloud.sources
+    `<article class="static"><h1>${escape(cloud.title)}</h1><p>${escape(description)}</p>${cloud.tags ? `<p>Tags: ${escape(cloud.tags.join(', '))}</p>` : ''}<h2>Sources</h2><ul>${cloud.sources
       .map((source) => `<li><a href="${escape(source.url)}" rel="nofollow ugc">${escape(source.title)}</a></li>`)
       .join('')}</ul>${reporter ? `<p>Reported by <a href="${reporter}">${cloud.reporter}</a></p>` : ''}</article>`,
     allClouds(site, clouds),

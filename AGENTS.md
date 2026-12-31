@@ -38,6 +38,7 @@ Create `clouds/<name>.json`. `<name>` is lowercase words joined by hyphens, at m
 ```json
 {
   "title": "Built a C compiler in Rust",
+  "tags": ["coding", "opus 4.6"],
   "sources": [
     {
       "title": "Building a C compiler with a team of parallel Claudes",
@@ -50,12 +51,19 @@ Create `clouds/<name>.json`. `<name>` is lowercase words joined by hyphens, at m
 | Field | Rule |
 | --- | --- |
 | `title` | Required. 1 to 32 characters, spaces included. Says what happened, in plain words. |
+| `tags` | Optional. 1 to 6 items, 20 characters each: lowercase letters, numbers, dots and single spaces. |
 | `sources` | Required. 1 to 10 items, no repeated links. |
 | `sources[].title` | Required. The page's own title, at most 120 characters. |
 | `sources[].url` | Required. Starts with `https://`. |
 | `sources[].note` | Optional. At most 500 characters. What the page says, for pages that block scripts or need a login. |
 | `description` | Leave it out. It is written after the merge. |
 | `reporter` | Leave it out. It becomes the GitHub user who opens the pull request. |
+
+Good tags are the topic (`research`, `maths`), what happened (`refusals`, `sabotage`) and the model with its version (`opus 5.6`), only if a source names it. Use the tags already in use where they fit, and don't tag `claude`, since every report is about it:
+
+```bash
+grep -hA6 '"tags"' clouds/*.json | grep -oE '^    "[^"]+"' | sort | uniq -c | sort -rn
+```
 
 Every text value is one line with no spaces at the ends. No other fields are allowed.
 

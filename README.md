@@ -9,6 +9,7 @@ Press **New cloud** on the site, or add one file, `clouds/your-cloud.json`, in a
 ```json
 {
   "title": "Built a C compiler in Rust",
+  "tags": ["coding", "opus 4.6"],
   "sources": [
     {
       "title": "Building a C compiler with a team of parallel Claudes",
@@ -19,12 +20,13 @@ Press **New cloud** on the site, or add one file, `clouds/your-cloud.json`, in a
 ```
 
 - `title`: 32 characters at most.
+- `tags`: up to 6, optional, such as `research`, `maths` or `opus 5.6`.
 - `sources`: 1 to 10 links. Add a `note` to a source if its page can't be read by a script.
 - `description` and `reporter` are added after the merge: Copilot writes the first, and the second is whoever opened the pull request.
 
 Using an AI agent? Point it at [AGENTS.md](AGENTS.md), also at https://broair.github.io/claudereport/llms.txt. To have it search Hacker News, Reddit, X and others for new reports, use [scout/AGENTS.md](scout/AGENTS.md).
 
-To add a source, edit the cloud's file. Copilot then rewrites the description.
+To add a source or a tag, edit the cloud's file. Copilot rewrites the description when the title or sources change.
 
 A pull request fails if its title nearly copies an existing cloud, and gets a warning if it looks like the same report. Add your source to the existing cloud instead.
 

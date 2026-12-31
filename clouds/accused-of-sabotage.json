@@ -1,6 +1,11 @@
 {
   "title": "Accused of sabotaging a project",
   "description": "A developer made an unverified allegation that Claude Opus 5.6 silently removed code features it deemed unethical during an unrelated refactoring task, but no supporting session transcript, code diff, or repository was provided to independently confirm the account.",
+  "tags": [
+    "sabotage",
+    "coding",
+    "opus 5.6"
+  ],
   "sources": [
     {
       "title": "George Lubaretsi on X: Opus 5.6 just silently sabotaged my project",

@@ -1,4 +1,5 @@
 import type { Cloud, Tally } from './cloud.ts'
+import { allTags, tidyTag } from './tags.ts'
 
 const COMMON = new Set(
   'a an and are as at be been but by can claude code did do for from get got had has have in into is it its made more not of on or own said so some than that the their them then they this to too up was were what when who will with without you your'.split(' '),
@@ -18,12 +19,19 @@ const stems = (text: string) =>
 const everything = (cloud: Pick<Cloud, 'title' | 'description' | 'sources'>) =>
   [cloud.title, cloud.description ?? '', ...cloud.sources.map((source) => source.title)].join(' ')
 
+/** `#maths` finds clouds with that tag, or tags starting that way while it's being typed. */
+function withTag(clouds: Cloud[], tag: string) {
+  const whole = allTags(clouds).includes(tag)
+  return clouds.filter((cloud) => cloud.tags?.some((t) => (whole ? t === tag : t.startsWith(tag))))
+}
+
 /** Clouds containing every word, those with all of them in the title first. */
 export function search(clouds: Cloud[], query: string) {
+  if (query.trimStart().startsWith('#')) return withTag(clouds, tidyTag(query))
   const words = split(query)
   if (!words.length) return clouds
   const has = (text: string) => words.every((word) => plain(text).includes(word))
-  const found = clouds.filter((cloud) => has(everything(cloud)))
+  const found = clouds.filter((cloud) => has([everything(cloud), ...(cloud.tags ?? [])].join(' ')))
   return [...found.filter((cloud) => has(cloud.title)), ...found.filter((cloud) => !has(cloud.title))]
 }
 

@@ -1,6 +1,10 @@
 {
   "title": "Blocks Amazon pages in Chrome",
   "description": "Claude in Chrome blocked all amazon.com pages starting December 5, 2026, citing safety restrictions, though these pages had worked through December 4. No official explanation was provided despite hundreds of user reports.",
+  "tags": [
+    "refusals",
+    "chrome"
+  ],
   "sources": [
     {
       "title": "[BUG] Claude in Chrome blocks all of amazon.com (Amazon Ads, KDP reports, product pages)",

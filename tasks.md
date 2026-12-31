@@ -8,6 +8,7 @@
 - [ ] Protect main: require the Check workflow
 
 ## Done
+- [x] Tags on reports: form, filter, checks, agent guides
 - [x] Switch between orbiting clouds and a list of cards
 - [x] More reports live: deleted data, sabotage, research ideas
 - [x] First scouted reports live: biology, math, Amazon

@@ -1,6 +1,12 @@
 {
   "title": "Refuses harmless biology code",
   "description": "In December 2026, a biomedical researcher reported that Opus 5.5 began refusing to work on code for routine blood cell analysis and bioinformatics tools, flagging sessions for biosafety concerns despite the nonhazardous nature of the work.",
+  "tags": [
+    "refusals",
+    "research",
+    "biology",
+    "opus 5.5"
+  ],
   "sources": [
     {
       "title": "Tell HN: Opus 5.5 refuses to work on any “biology-adjacent” code",

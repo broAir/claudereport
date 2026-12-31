@@ -107,12 +107,14 @@ Ask: would a reader say "that's the same thing"?
 ## Writing it
 
 - **Title**: what Claude did, 32 characters at most, no hype. "Refuses harmless biology code", not "Claude is broken". If only the reporters say so, don't state more than they show. For a disputed claim, start with "Accused of" and add a source that checks it or gives the other side.
+- **Tags**: topic, what happened, and the model version if a source names it. Reuse the tags already in use; `../AGENTS.md` shows how to list them.
 - **Sources**: the original first, then the discussion. Use permanent links without tracking parameters.
 - **Note**: always write one, in your own words. The description is written from it when the page can't be read, as on Reddit, X and many news sites. Say who reports it, what happened, which model, and when. Make claims sound like claims: "A biomedical researcher reports that…". Leave out usernames and don't copy the post.
 
 ```json
 {
   "title": "Refuses harmless biology code",
+  "tags": ["refusals", "research", "biology", "opus 5.5"],
   "sources": [
     {
       "title": "Tell HN: Opus 5.5 refuses to work on any “biology-adjacent” code",

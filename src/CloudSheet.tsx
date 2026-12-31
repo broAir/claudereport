@@ -1,12 +1,14 @@
 import { editCloudUrl, host, type Cloud, type Tally, type Vote } from './cloud.ts'
 import { Out, Plus, Thumb } from './icons.tsx'
 import { Sheet } from './Sheet.tsx'
+import { TagButton } from './TagButton.tsx'
 
 type Props = {
   cloud: Cloud
   tally: Tally | null
   mine: Vote
   onVote: (value: 1 | -1) => void
+  onTag: (tag: string) => void
   onClose: () => void
 }
 
@@ -29,11 +31,30 @@ function VoteButton({ value, count, active, onVote }: { value: 1 | -1; count: nu
   )
 }
 
-export function CloudSheet({ cloud, tally, mine, onVote, onClose }: Props) {
+export function CloudSheet({ cloud, tally, mine, onVote, onTag, onClose }: Props) {
   return (
     <Sheet label={cloud.title} onClose={onClose}>
       <h2 className="pr-10 text-[22px] leading-tight font-semibold text-balance">{cloud.title}</h2>
       {cloud.description && <p className="mt-3 text-[15px] leading-relaxed text-white/75">{cloud.description}</p>}
+      <ul aria-label="Tags" className="mt-4 flex flex-wrap gap-2">
+        {cloud.tags?.map((tag) => (
+          <li key={tag}>
+            <TagButton tag={tag} onClick={() => onTag(tag)} />
+          </li>
+        ))}
+        <li>
+          <a
+            href={editCloudUrl(cloud.slug)}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Add tag"
+            title="Add tag"
+            className="grid size-9 place-items-center rounded-full bg-white/8 text-claude hover:bg-white/14"
+          >
+            <Plus />
+          </a>
+        </li>
+      </ul>
       {tally && (
         <div className="mt-5 flex gap-2.5">
           <VoteButton value={1} count={tally.up} active={mine === 1} onVote={onVote} />

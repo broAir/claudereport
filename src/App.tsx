@@ -36,6 +36,9 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
   const found = useMemo(() => search(ordered, query), [ordered, query])
   // Remembered, so signing in or coming back keeps it.
   const [view, setView] = useState<View>(() => (localStorage.getItem(VIEW) === 'list' ? 'list' : 'orbit'))
+  // A tag is searched for as #tag, so the search box shows it and clears it.
+  const tag = query.startsWith('#') ? query.slice(1) : null
+  const chooseTag = (next: string | null) => setQuery(next ? `#${next}` : '')
   const [error, setError] = useState('')
   const canvas = useRef<HTMLCanvasElement>(null)
   const creature = useRef<Creature | null>(null)
@@ -153,8 +156,7 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
     <>
       <Stars />
       <Orbit clouds={view === 'list' ? NO_CLOUDS : found} tallies={tallies} paused={sheetOpen || query !== ''} onOpen={show} canvas={canvas} />
-      {/* A new search or order starts again from the top. */}
-      {view === 'list' && <List key={`${sort} ${query}`} clouds={found} tallies={tallies} onOpen={show} />}
+      {view === 'list' && <List clouds={found} everyCloud={clouds} tallies={tallies} tag={tag} onTag={chooseTag} onOpen={show} />}
 
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4 md:p-6 [&>button]:pointer-events-auto">
         <h1 className="text-lg font-semibold tracking-tight">claudereport</h1>
@@ -193,6 +195,10 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
           tally={tallies && (tallies[open.slug] ?? NONE)}
           mine={mine[open.slug] ?? 0}
           onVote={(value) => vote(open.slug, value)}
+          onTag={(next) => {
+            show(null)
+            chooseTag(next)
+          }}
           onClose={() => show(null)}
         />
       )}
@@ -200,7 +206,7 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
         <NewCloudSheet
           clouds={clouds}
           reporter={session?.login}
-          startWith={found.length ? '' : query.trim()}
+          startWith={found.length || tag !== null ? '' : query.trim()}
           onOpen={(slug) => {
             setAdding(false)
             show(slug)
