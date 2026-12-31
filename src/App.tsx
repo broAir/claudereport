@@ -168,7 +168,7 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
     <>
       <Stars />
       <Orbit clouds={view === 'list' ? NO_CLOUDS : found} tallies={tallies} paused={sheetOpen || query !== ''} onOpen={show} canvas={canvas} />
-      {view === 'list' && <List clouds={found} everyCloud={clouds} tallies={tallies} mine={mine} tag={tag} onTag={chooseTag} onVote={vote} onOpen={show} />}
+      {view === 'list' && <List clouds={found} tallies={tallies} mine={mine} onVote={vote} onOpen={show} />}
 
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4 md:p-6 [&>button]:pointer-events-auto">
         <h1 className="text-lg font-semibold tracking-tight">claudereport</h1>

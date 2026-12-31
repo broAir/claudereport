@@ -1,5 +1,5 @@
 import { SORTS, type Sort } from './find.ts'
-import { Bubbles, Plus, Rows, Search, SortIcon } from './icons.tsx'
+import { Bubbles, Cards, Plus, Search, SortIcon } from './icons.tsx'
 
 export const pill = 'glass frost flex h-11 items-center shrink-0 gap-2.5 rounded-full px-4.5 text-[15px] font-medium whitespace-nowrap hover:border-white/40'
 const quiet = 'relative flex h-11 items-center rounded-full text-white/60 hover:text-white has-focus-visible:text-white'
@@ -20,7 +20,7 @@ type Props = {
 
 export function Toolbar({ view, onView, query, onQuery, nothingFound, sort, canRank, onSort, onNew }: Props) {
   const sorts = (Object.keys(SORTS) as Sort[]).filter((key) => canRank || key === 'new' || key === 'old')
-  const other = view === 'list' ? { view: 'orbit', label: 'Cloud view', icon: <Bubbles /> } as const : { view: 'list', label: 'List view', icon: <Rows /> } as const
+  const other = view === 'list' ? { view: 'orbit', label: 'Cloud view', icon: <Bubbles /> } as const : { view: 'list', label: 'List view', icon: <Cards /> } as const
   return (
     <div className="absolute inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] mx-auto flex w-fit max-w-full flex-col items-center px-3 gap-3">
       <p role="status" className="text-[15px] text-white/75">{nothingFound && 'No clouds found'}</p>

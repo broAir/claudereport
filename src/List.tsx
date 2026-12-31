@@ -1,64 +1,51 @@
-import { useEffect, useMemo, useRef } from 'react'
-import type { Cloud, Tally, Vote } from './cloud.ts'
+import { useEffect, useRef } from 'react'
+import { host, type Cloud, type Tally, type Vote } from './cloud.ts'
 import { CloudLink } from './CloudLink.tsx'
-import { TagButton } from './TagButton.tsx'
-import { allTags } from './tags.ts'
-import { RowVote } from './VoteButton.tsx'
-
-const TAGS_SHOWN = 12
+import { CardVote } from './VoteButton.tsx'
 
 type Props = {
   clouds: Cloud[]
-  everyCloud: Cloud[]
   tallies: Record<string, Tally> | null
   mine: Record<string, Vote>
-  /** The tag being filtered by, if any. */
-  tag: string | null
-  onTag: (tag: string | null) => void
   onVote: (slug: string, value: 1 | -1) => void
   onOpen: (slug: string) => void
 }
 
-/** Every title with its votes, one per row, scrolling over the creature between the header and the toolbar. */
-export function List({ clouds, everyCloud, tallies, mine, tag, onTag, onVote, onOpen }: Props) {
+/** Every cloud as a card, one below the other, scrolling over the creature between the header and the toolbar. */
+export function List({ clouds, tallies, mine, onVote, onOpen }: Props) {
   const scroller = useRef<HTMLDivElement>(null)
-  const tags = useMemo(() => allTags(everyCloud).slice(0, TAGS_SHOWN), [everyCloud])
   // A new search or order starts again from the top.
   useEffect(() => {
     scroller.current!.scrollTop = 0
   }, [clouds])
 
   return (
-    <div ref={scroller} className="fade-ends absolute inset-x-0 top-18 bottom-20 overflow-y-auto overscroll-contain px-4 py-6 md:top-20 md:bottom-22">
-      <div className="mx-auto max-w-xl">
-        <ul aria-label="Tags" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
-          {tags.map((name) => (
-            <li key={name} className="shrink-0">
-              <TagButton tag={name} active={name === tag} onClick={() => onTag(name === tag ? null : name)} />
+    <div ref={scroller} className="fade-ends absolute inset-x-0 top-18 bottom-20 overflow-y-auto overscroll-contain px-3 py-6 md:top-20 md:bottom-22">
+      <ul aria-label="Clouds" className="mx-auto grid max-w-[45rem] grid-cols-1 gap-3">
+        {clouds.map(({ slug, title, description, sources }) => {
+          const { up, down } = tallies?.[slug] ?? { up: 0, down: 0 }
+          return (
+            <li key={slug} className="glass card relative rounded-3xl p-5 hover:border-white/40">
+              {/* The link covers the whole card; the votes sit above it. */}
+              <h2 className="text-[17px] leading-snug font-semibold text-balance">
+                <CloudLink slug={slug} onOpen={onOpen} className="outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:outline-2 focus-visible:after:outline-white">
+                  {title}
+                </CloudLink>
+              </h2>
+              {description && <p className="mt-2 text-[15px] leading-relaxed text-white/75">{description}</p>}
+              <div className="mt-4 flex items-center justify-between gap-3 text-[13px] text-white/60">
+                <span className="truncate">{[...new Set(sources.map((source) => host(source.url)))].join(', ')}</span>
+                {tallies && (
+                  <span className="relative z-1 -my-3 -mr-2 flex">
+                    <CardVote value={1} count={up} active={mine[slug] === 1} onVote={(value) => onVote(slug, value)} />
+                    <CardVote value={-1} count={down} active={mine[slug] === -1} onVote={(value) => onVote(slug, value)} />
+                  </span>
+                )}
+              </div>
             </li>
-          ))}
-        </ul>
-        {clouds.length > 0 && (
-          <ul aria-label="Clouds" className="glass rows mt-2 divide-y divide-white/8 overflow-hidden rounded-2xl">
-            {clouds.map(({ slug, title }) => {
-              const { up, down } = tallies?.[slug] ?? { up: 0, down: 0 }
-              return (
-                <li key={slug} className="flex items-center pr-1 hover:bg-white/5">
-                  <CloudLink slug={slug} onOpen={onOpen} className="flex min-h-11 flex-1 items-center py-1.5 pl-3.5 text-[15px] leading-tight text-balance md:pl-4 -outline-offset-4!">
-                    {title}
-                  </CloudLink>
-                  {tallies && (
-                    <>
-                      <RowVote value={1} count={up} active={mine[slug] === 1} onVote={(value) => onVote(slug, value)} />
-                      <RowVote value={-1} count={down} active={mine[slug] === -1} onVote={(value) => onVote(slug, value)} />
-                    </>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
+          )
+        })}
+      </ul>
     </div>
   )
 }

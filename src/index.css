@@ -56,7 +56,7 @@
 .fade-ends {
   mask-image: linear-gradient(transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
 }
-.rows {
+.card {
   background: rgb(30 30 34 / 0.92);
 }
 

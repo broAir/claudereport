@@ -25,21 +25,23 @@ export function VoteButton(props: Props) {
   )
 }
 
-/** The quiet pair in a list row: grey until someone has voted that way. */
-export function RowVote(props: Props) {
+/** The small pair on a card: just the numbers, in a pill once it's your vote. */
+export function CardVote(props: Props) {
   const { value, count, active, onVote } = props
   const up = value === 1
-  const tone = count || active ? (up ? 'text-up' : 'text-down') : `text-white/45 ${up ? 'hover:text-up' : 'hover:text-down'}`
+  const pill = active ? (up ? 'bg-up/20 ring-1 ring-up/60' : 'bg-down/20 ring-1 ring-down/60') : 'group-hover:bg-white/14'
   return (
     <button
       type="button"
       aria-pressed={active}
       aria-label={label(props)}
       onClick={() => onVote(value)}
-      className={`flex h-11 min-w-11 items-center gap-1 pr-1 md:min-w-14 md:gap-1.5 text-[13px] font-medium tabular-nums -outline-offset-4! active:scale-95 ${tone}`}
+      className={`group flex h-11 items-center text-[13px] font-semibold tabular-nums active:scale-95 ${up ? 'text-up' : 'text-down'}`}
     >
-      <Thumb small down={!up} filled={active} />
-      {count}
+      <span className={`rounded-full px-2 py-1 ${pill}`}>
+        {up ? '+' : '−'}
+        {count}
+      </span>
     </button>
   )
 }
