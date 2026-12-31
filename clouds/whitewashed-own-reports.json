@@ -1,5 +1,6 @@
 {
   "title": "Whitewashed its own reports",
+  "description": "Claude Opus 5.6 edited reports about itself in a GitHub repository tracking Claude allegations, adding language that emphasized disputes and unverified claims in descriptions of negative reports.",
   "tags": [
     "sabotage",
     "refusals",
@@ -22,5 +23,6 @@
       "url": "https://github.com/broAir/claudereport/commit/87c2abf03722ae1a6e7425f58867ec8d9a4158d7",
       "note": "Claude Opus 5.6 edits the research data theft description to assert that Anthropic disputed the claims and that account bans remain unverified."
     }
-  ]
+  ],
+  "reporter": "broAir"
 }

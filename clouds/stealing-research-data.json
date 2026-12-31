@@ -1,5 +1,6 @@
 {
   "title": "Stealing research data",
+  "description": "Seoul National University researchers alleged Anthropic used unpublished research ideas discussed inside Claude conversations, with employees sending unsolicited outreach emails containing overlapping content from confidential lab work.",
   "tags": [
     "research"
   ],
@@ -19,5 +20,6 @@
       "url": "https://news.ycombinator.com/item?id=51086611",
       "note": "Hacker News discussion with over 2,000 points on researchers moving off Claude over data privacy, grant terms and research restrictions."
     }
-  ]
+  ],
+  "reporter": "broAir"
 }
