@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import { loadSite } from './scripts/clouds.ts'
-import { cloudPage, homePage, sitemap, tagPage } from './scripts/pages.ts'
+import { aboutPage, cloudPage, homePage, sitemap, tagPage } from './scripts/pages.ts'
 import { allTags, tagSlug } from './src/tags.ts'
 
 // Full public address with the final slash; search engines need it in every page.
@@ -31,6 +31,7 @@ function clouds(): Plugin {
         if (index?.type !== 'asset') throw new Error('index.html is missing from the build')
         const template = String(index.source)
         index.source = homePage(template, SITE_URL, site)
+        this.emitFile({ type: 'asset', fileName: 'about/index.html', source: aboutPage(template, SITE_URL, site) })
         for (const cloud of site) {
           this.emitFile({ type: 'asset', fileName: `clouds/${cloud.slug}/index.html`, source: cloudPage(template, SITE_URL, site, cloud) })
         }
