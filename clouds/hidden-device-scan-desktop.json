@@ -1,0 +1,30 @@
+{
+  "title": "Hidden device scan in Desktop",
+  "tags": [
+    "desktop",
+    "leak",
+    "privacy"
+  ],
+  "sources": [
+    {
+      "title": "Addy Osmani on X: Test on some Claude Desktop accounts to help catch account farms",
+      "url": "https://x.com/addyosmani/status/2137276318526148657",
+      "note": "Anthropic engineer Addy Osmani confirms that Claude Desktop ran an undocumented abuse prevention check on user computers without reading chats, and says the test was turned off."
+    },
+    {
+      "title": "Anthropic engineer confirms putting a trojan in Claude Desktop",
+      "url": "https://news.ycombinator.com/item?id=51080837",
+      "note": "Over 3,000 points and 1,200 comments discussing the discovery that Claude Desktop ran hidden system checks without user consent."
+    },
+    {
+      "title": "Check if Claude Desktop's hidden device check ran on your computer",
+      "url": "https://github.com/LayoutXML/Umber-Finch-check",
+      "note": "An open-source script checking whether Claude Desktop ran the Umber Finch, Glistening Summit, or Sift beacon tests on local machines, documenting collected hardware IDs and network telemetry."
+    },
+    {
+      "title": "Removing a fraud prevention test from Claude",
+      "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+      "note": "Anthropic's official notice stating it removed a fraud prevention test run across fewer than 10% of Free, Pro, Max, and Ultra accounts and deleted the collected data."
+    }
+  ]
+}
