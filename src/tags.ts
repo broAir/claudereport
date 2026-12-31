@@ -17,6 +17,11 @@ export function allTags(clouds: Tagged[]) {
   return [...uses.keys()].sort((a, b) => uses.get(b)! - uses.get(a)! || a.localeCompare(b))
 }
 
+/** The tag's folder under /tags/. Tags never contain hyphens, so no two share one. */
+export const tagSlug = (tag: string) => tag.replaceAll(' ', '-')
+export const tagName = (tag: string) => tag.replace(/(^| )[a-z]/g, (start) => start.toUpperCase())
+export const tagTitle = (tag: string) => `Claude ${tagName(tag)}: community reports | claudereport`
+
 const bare = (tag: string) => tag.replace(/[ .]/g, '').replace(/s$/, '')
 
 /** A tag in use that is the same word in another spelling, as "math" is to "maths". */

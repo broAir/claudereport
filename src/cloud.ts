@@ -1,3 +1,5 @@
+import { tagSlug } from './tags.ts'
+
 export const TITLE_MAX = 32
 export const HOME_TITLE = 'Claude AI reports: bugs, wins and weird moments | claudereport'
 export const pageTitle = (cloud: Cloud) => `${cloud.title} | Claude AI report`
@@ -26,6 +28,8 @@ export function newCloudUrl(title: string, tags: string[], source: Source, taken
 
 /** Every cloud has its own page, so it can be linked, shared and found. */
 export const cloudPath = (slug: string) => `${import.meta.env.BASE_URL}clouds/${slug}/`
+
+export const tagPath = (tag: string) => `${import.meta.env.BASE_URL}tags/${tagSlug(tag)}/`
 
 export const host = (url: string) => new URL(url).hostname.replace(/^www\./, '')
 

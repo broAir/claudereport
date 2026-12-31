@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import clouds from 'virtual:clouds'
 import * as api from './api.ts'
-import { cloudPath, HOME_TITLE, pageTitle, type Cloud, type Tally, type Vote } from './cloud.ts'
+import { cloudPath, HOME_TITLE, pageTitle, tagPath, type Cloud, type Tally, type Vote } from './cloud.ts'
 import { CloudSheet } from './CloudSheet.tsx'
 import type { Creature } from './creature.ts'
 import { search, sortClouds, type Sort } from './find.ts'
@@ -10,11 +10,13 @@ import { List } from './List.tsx'
 import { NewCloudSheet } from './NewCloudSheet.tsx'
 import { Orbit, reducedMotion } from './Orbit.tsx'
 import { Stars } from './Stars.tsx'
+import { allTags, tagTitle, tidyTag } from './tags.ts'
 import { pill, Toolbar, type View } from './Toolbar.tsx'
 
 const NONE: Tally = { up: 0, down: 0 }
 const NO_CLOUDS: Cloud[] = []
 const VIEW = 'claudereport-view'
+const TAGS = allTags(clouds)
 
 /** The tally after one person's vote moves from `before` to `after`. */
 const shift = (tally: Tally, before: Vote, after: Vote): Tally => ({
@@ -23,6 +25,8 @@ const shift = (tally: Tally, before: Vote, after: Vote): Tally => ({
 })
 
 const cloudInAddress = () => clouds.find((cloud) => location.pathname.startsWith(cloudPath(cloud.slug))) ?? null
+const tagInAddress = () => TAGS.find((tag) => location.pathname.startsWith(tagPath(tag)))
+const tagQuery = (tag?: string | null) => (tag ? `#${tag}` : '')
 
 export function App({ pending }: { pending: api.PendingVote | null }) {
   const [session, setSession] = useState(api.signedIn)
@@ -32,13 +36,13 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
   const [adding, setAdding] = useState(false)
   const [sort, setSort] = useState<Sort>('new')
   const [ordered, setOrdered] = useState(() => sortClouds(clouds, 'new', {}))
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(() => tagQuery(tagInAddress()))
   const found = useMemo(() => search(ordered, query), [ordered, query])
-  // Remembered, so signing in or coming back keeps it.
-  const [view, setView] = useState<View>(() => (localStorage.getItem(VIEW) === 'list' ? 'list' : 'orbit'))
+  // Remembered, so signing in or coming back keeps it. A tag's page is always a list.
+  const [view, setView] = useState<View>(() => (tagInAddress() || localStorage.getItem(VIEW) === 'list' ? 'list' : 'orbit'))
   // A tag is searched for as #tag, so the search box shows it and clears it.
-  const tag = query.startsWith('#') ? query.slice(1) : null
-  const chooseTag = (next: string | null) => setQuery(next ? `#${next}` : '')
+  const tag = query.startsWith('#') ? tidyTag(query) : null
+  const chooseTag = (next: string | null) => setQuery(tagQuery(next))
   const [error, setError] = useState('')
   const canvas = useRef<HTMLCanvasElement>(null)
   const creature = useRef<Creature | null>(null)
@@ -47,11 +51,19 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
   const sheetOpen = open !== null || adding
 
   const show = useCallback((slug: string | null) => {
-    history.replaceState(null, '', slug ? cloudPath(slug) : import.meta.env.BASE_URL)
-    const cloud = cloudInAddress()
-    document.title = cloud ? pageTitle(cloud) : HOME_TITLE
-    setOpen(cloud)
+    setOpen(clouds.find((cloud) => cloud.slug === slug) ?? null)
   }, [])
+
+  // The address and title follow what's on screen, so either can be shared.
+  useEffect(() => {
+    const [path, title] = open
+      ? [cloudPath(open.slug), pageTitle(open)]
+      : tag && TAGS.includes(tag)
+        ? [tagPath(tag), tagTitle(tag)]
+        : [import.meta.env.BASE_URL, HOME_TITLE]
+    if (location.pathname !== path) history.replaceState(null, '', path)
+    document.title = title
+  }, [open, tag])
 
   const save = useCallback(async (who: api.Session, slug: string, value: Vote, undo?: () => void) => {
     if (saving.current) return

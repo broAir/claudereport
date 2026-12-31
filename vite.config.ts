@@ -4,12 +4,13 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import { loadSite } from './scripts/clouds.ts'
-import { cloudPage, homePage, sitemap } from './scripts/pages.ts'
+import { cloudPage, homePage, sitemap, tagPage } from './scripts/pages.ts'
+import { allTags, tagSlug } from './src/tags.ts'
 
 // Full public address with the final slash; search engines need it in every page.
 const SITE_URL = process.env.SITE_URL || 'https://broair.github.io/claudereport/'
 
-/** Serves the clouds to the app as `virtual:clouds`, and writes a page for each one. */
+/** Serves the clouds to the app as `virtual:clouds`, and writes a page for each one and for each tag. */
 function clouds(): Plugin {
   const id = '\0virtual:clouds'
   const site = loadSite(import.meta.dirname)
@@ -32,6 +33,9 @@ function clouds(): Plugin {
         index.source = homePage(template, SITE_URL, site)
         for (const cloud of site) {
           this.emitFile({ type: 'asset', fileName: `clouds/${cloud.slug}/index.html`, source: cloudPage(template, SITE_URL, site, cloud) })
+        }
+        for (const tag of allTags(site)) {
+          this.emitFile({ type: 'asset', fileName: `tags/${tagSlug(tag)}/index.html`, source: tagPage(template, SITE_URL, site, tag) })
         }
         this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(SITE_URL, site) })
         this.emitFile({ type: 'asset', fileName: 'clouds.json', source: slugs })

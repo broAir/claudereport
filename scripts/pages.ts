@@ -1,4 +1,5 @@
 import { HOME_TITLE, pageTitle, type Cloud } from '../src/cloud.ts'
+import { allTags, tagName, tagSlug, tagTitle } from '../src/tags.ts'
 
 const HOME_DESCRIPTION =
   'Community reports about Claude AI and Claude Code: bugs, usage limits, quality drops, experiments and wins. Every report has sources and votes from GitHub users.'
@@ -10,10 +11,12 @@ const jsonLd = (data: object) =>
 const day = (seconds: number) => new Date(seconds * 1000).toISOString().slice(0, 10)
 
 export const cloudUrl = (site: string, slug: string) => `${site}clouds/${slug}/`
+export const tagUrl = (site: string, tag: string) => `${site}tags/${tagSlug(tag)}/`
+const withTag = (clouds: Cloud[], tag: string) => clouds.filter((cloud) => cloud.tags?.includes(tag)).sort((a, b) => b.added - a.added)
 const describe = (cloud: Cloud) =>
   cloud.description ?? `A report about Claude AI with ${cloud.sources.length} source${cloud.sources.length > 1 ? 's' : ''}: ${cloud.sources[0].title}.`
 
-function tags(site: string, page: { title: string; description: string; url: string; type: string }) {
+function head(site: string, page: { title: string; description: string; url: string; type: string }) {
   const image = `${site}og.jpg`
   const meta = (key: 'name' | 'property', name: string, content: string) => `<meta ${key}="${name}" content="${escape(content)}" />`
   return [
@@ -34,15 +37,22 @@ function tags(site: string, page: { title: string; description: string; url: str
   ]
 }
 
-/** Every report as a plain link, for search engines and screen readers. */
-const allClouds = (site: string, clouds: Cloud[]) =>
+const itemList = (site: string, clouds: Cloud[]) => ({
+  '@type': 'ItemList',
+  itemListElement: clouds.map((cloud, i) => ({ '@type': 'ListItem', position: i + 1, name: cloud.title, url: cloudUrl(site, cloud.slug) })),
+})
+
+/** Every report and tag as a plain link, for search engines and screen readers. */
+const allLinks = (site: string, clouds: Cloud[]) =>
   `<nav class="sr-only" aria-label="All reports"><ul>${clouds
     .map((cloud) => `<li><a tabindex="-1" href="${cloudUrl(new URL(site).pathname, cloud.slug)}">${escape(cloud.title)}</a></li>`)
+    .join('')}</ul></nav><nav class="sr-only" aria-label="All tags"><ul>${allTags(clouds)
+    .map((tag) => `<li><a tabindex="-1" href="${tagUrl(new URL(site).pathname, tag)}">${escape(tag)}</a></li>`)
     .join('')}</ul></nav>`
 
-const fill = (template: string, head: string[], body: string, after: string) =>
+const fill = (template: string, inHead: string[], body: string, after: string) =>
   template
-    .replace('<!--head-->', () => head.join('\n    '))
+    .replace('<!--head-->', () => inHead.join('\n    '))
     .replace('<!--content-->', () => body)
     .replace('<!--all-clouds-->', () => after)
 
@@ -50,15 +60,12 @@ export const homePage = (template: string, site: string, clouds: Cloud[]) =>
   fill(
     template,
     [
-      ...tags(site, { title: HOME_TITLE, description: HOME_DESCRIPTION, url: site, type: 'website' }),
+      ...head(site, { title: HOME_TITLE, description: HOME_DESCRIPTION, url: site, type: 'website' }),
       jsonLd({ '@type': 'WebSite', name: 'claudereport', url: site, description: HOME_DESCRIPTION }),
-      jsonLd({
-        '@type': 'ItemList',
-        itemListElement: clouds.map((cloud, i) => ({ '@type': 'ListItem', position: i + 1, name: cloud.title, url: cloudUrl(site, cloud.slug) })),
-      }),
+      jsonLd(itemList(site, clouds)),
     ],
     `<article class="static"><h1>claudereport</h1><p>${escape(HOME_DESCRIPTION)}</p></article>`,
-    allClouds(site, clouds),
+    allLinks(site, clouds),
   )
 
 export function cloudPage(template: string, site: string, clouds: Cloud[], cloud: Cloud) {
@@ -68,7 +75,7 @@ export function cloudPage(template: string, site: string, clouds: Cloud[], cloud
   return fill(
     template,
     [
-      ...tags(site, { title: pageTitle(cloud), description, url, type: 'article' }),
+      ...head(site, { title: pageTitle(cloud), description, url, type: 'article' }),
       jsonLd({
         '@type': 'Article',
         headline: cloud.title,
@@ -82,19 +89,39 @@ export function cloudPage(template: string, site: string, clouds: Cloud[], cloud
         ...(reporter && { author: { '@type': 'Person', name: cloud.reporter, url: reporter } }),
       }),
     ],
-    `<article class="static"><h1>${escape(cloud.title)}</h1><p>${escape(description)}</p>${cloud.tags ? `<p>Tags: ${escape(cloud.tags.join(', '))}</p>` : ''}<h2>Sources</h2><ul>${cloud.sources
+    `<article class="static"><h1>${escape(cloud.title)}</h1><p>${escape(description)}</p>${cloud.tags ? `<p>Tags: ${cloud.tags.map((tag) => `<a href="${tagUrl(new URL(site).pathname, tag)}">${escape(tag)}</a>`).join(', ')}</p>` : ''}<h2>Sources</h2><ul>${cloud.sources
       .map((source) => `<li><a href="${escape(source.url)}" rel="nofollow ugc">${escape(source.title)}</a></li>`)
       .join('')}</ul>${reporter ? `<p>Reported by <a href="${reporter}">${cloud.reporter}</a></p>` : ''}</article>`,
-    allClouds(site, clouds),
+    allLinks(site, clouds),
   )
 }
+
+export function tagPage(template: string, site: string, clouds: Cloud[], tag: string) {
+  const url = tagUrl(site, tag)
+  const tagged = withTag(clouds, tag)
+  const description = `Community reports about Claude AI tagged ${tag}, with sources and votes: ${tagged.slice(0, 3).map((cloud) => cloud.title).join(', ')}.`
+  return fill(
+    template,
+    [
+      ...head(site, { title: tagTitle(tag), description, url, type: 'website' }),
+      jsonLd({ '@type': 'CollectionPage', name: tagTitle(tag), url, description, mainEntity: itemList(site, tagged) }),
+    ],
+    `<article class="static"><h1>Claude ${escape(tagName(tag))}: community reports</h1>${tagged
+      .map((cloud) => `<h2><a href="${cloudUrl(new URL(site).pathname, cloud.slug)}">${escape(cloud.title)}</a></h2><p>${escape(describe(cloud))}</p>`)
+      .join('')}</article>`,
+    allLinks(site, clouds),
+  )
+}
+
+const entry = (url: string, added: number) => `<url><loc>${url}</loc>${added ? `<lastmod>${day(added)}</lastmod>` : ''}</url>`
 
 export const sitemap = (site: string, clouds: Cloud[]) =>
   [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     `<url><loc>${site}</loc></url>`,
-    ...clouds.map(({ slug, added }) => `<url><loc>${cloudUrl(site, slug)}</loc>${added ? `<lastmod>${day(added)}</lastmod>` : ''}</url>`),
+    ...clouds.map(({ slug, added }) => entry(cloudUrl(site, slug), added)),
+    ...allTags(clouds).map((tag) => entry(tagUrl(site, tag), withTag(clouds, tag)[0].added)),
     '</urlset>',
     '',
   ].join('\n')

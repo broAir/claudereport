@@ -36,7 +36,7 @@ A pull request fails if its title nearly copies an existing cloud, and gets a wa
 | --- | --- |
 | Reports | `clouds/*.json`, one file each |
 | Site | React, Tailwind and three.js on GitHub Pages |
-| Pages for search engines | One per report at `/clouds/<name>/`, plus `sitemap.xml`, written by `scripts/pages.ts` |
+| Pages for search engines | One per report at `/clouds/<name>/` and per tag at `/tags/<tag>/`, plus `sitemap.xml`, written by `scripts/pages.ts` |
 | After a merge | `deploy.yml` adds the reporter and description, then publishes |
 | Votes and sign-in | Cloudflare Worker and D1 database in `worker/` |
 
