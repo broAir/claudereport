@@ -1,12 +1,15 @@
 # Tasks
 
 ## Now
+- [ ] Review and merge the three scouted reports
 - [ ] Verify the site in Google Search Console and submit sitemap.xml
 
 ## Next
+- [ ] New share image, the current one shows removed reports
 - [ ] Protect main: require the Check workflow
 
 ## Done
+- [x] Removed the 13 starter reports
 - [x] Scouting instructions for agents (scout/AGENTS.md)
 - [x] Copilot descriptions working, checked on the first merged report
 - [x] Voting and GitHub sign-in switched on

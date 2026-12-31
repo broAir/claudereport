@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest'
 import { loadSite } from '../scripts/clouds.ts'
 import { samePage, sameTitle, search, similar, sortClouds } from '../src/find.ts'
 
-const clouds = loadSite(join(import.meta.dirname, '..'))
+const clouds = loadSite(join(import.meta.dirname, 'fixtures'))
 const slugs = (list: { slug: string }[]) => list.map((cloud) => cloud.slug)
 
 describe('search', () => {
