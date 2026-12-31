@@ -1,0 +1,10 @@
+{
+  "title": "Blocks Amazon pages in Chrome",
+  "sources": [
+    {
+      "title": "[BUG] Claude in Chrome blocks all of amazon.com (Amazon Ads, KDP reports, product pages)",
+      "url": "https://github.com/anthropics/claude-code/issues/114233",
+      "note": "Users report that since December 5, 2026 Claude in Chrome refuses Amazon pages, including seller, advertising and AWS pages, citing safety restrictions. It had worked the day before. About 300 comments later, users say there is still no official explanation in the thread."
+    }
+  ]
+}
