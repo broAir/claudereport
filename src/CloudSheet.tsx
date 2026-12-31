@@ -31,7 +31,7 @@ export function CloudSheet({ cloud, tally, mine, onVote, onTag, onClose }: Props
             rel="noreferrer"
             aria-label="Add tag"
             title="Add tag"
-            className="grid size-9 place-items-center rounded-full bg-white/8 text-claude hover:bg-white/14"
+            className="grid size-8 place-items-center rounded-full bg-white/8 text-claude hover:bg-white/14"
           >
             <Plus />
           </a>

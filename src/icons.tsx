@@ -4,8 +4,8 @@ const Icon = (props: SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-5 shrink-0" {...props} />
 )
 
-export const Thumb = ({ down, filled }: { down?: boolean; filled?: boolean }) => (
-  <Icon className={`size-6 shrink-0 ${down ? 'rotate-180' : ''}`} fill={filled ? 'currentColor' : 'none'}>
+export const Thumb = ({ down, filled, small }: { down?: boolean; filled?: boolean; small?: boolean }) => (
+  <Icon className={`${small ? 'size-4' : 'size-6'} shrink-0 ${down ? 'rotate-180' : ''}`} fill={filled ? 'currentColor' : 'none'}>
     <path d="M7.5 10.5 11 3.6c1.5 0 2.6 1.2 2.6 2.7v3h4.6c1.4 0 2.4 1.2 2.2 2.6l-1.1 6.4a2.2 2.2 0 0 1-2.2 1.9H7.5z" />
     <path d="M7.5 10.5H4.6c-.6 0-1 .4-1 1v7.7c0 .6.4 1 1 1h2.9" />
   </Icon>

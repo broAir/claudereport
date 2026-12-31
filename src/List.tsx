@@ -3,7 +3,7 @@ import type { Cloud, Tally, Vote } from './cloud.ts'
 import { CloudLink } from './CloudLink.tsx'
 import { TagButton } from './TagButton.tsx'
 import { allTags } from './tags.ts'
-import { VoteButton } from './VoteButton.tsx'
+import { RowVote } from './VoteButton.tsx'
 
 const TAGS_SHOWN = 12
 
@@ -30,8 +30,8 @@ export function List({ clouds, everyCloud, tallies, mine, tag, onTag, onVote, on
 
   return (
     <div ref={scroller} className="fade-ends absolute inset-x-0 top-18 bottom-20 overflow-y-auto overscroll-contain px-4 py-6 md:top-20 md:bottom-22">
-      <div className="mx-auto max-w-2xl">
-        <ul aria-label="Tags" className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
+      <div className="mx-auto max-w-xl">
+        <ul aria-label="Tags" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
           {tags.map((name) => (
             <li key={name} className="shrink-0">
               <TagButton tag={name} active={name === tag} onClick={() => onTag(name === tag ? null : name)} />
@@ -39,18 +39,18 @@ export function List({ clouds, everyCloud, tallies, mine, tag, onTag, onVote, on
           ))}
         </ul>
         {clouds.length > 0 && (
-          <ul aria-label="Clouds" className="glass rows mt-3 divide-y divide-white/10 overflow-hidden rounded-3xl">
+          <ul aria-label="Clouds" className="glass rows mt-2 divide-y divide-white/8 overflow-hidden rounded-2xl">
             {clouds.map(({ slug, title }) => {
               const { up, down } = tallies?.[slug] ?? { up: 0, down: 0 }
               return (
-                <li key={slug} className="flex items-center gap-2 pr-3 hover:bg-white/5">
-                  <CloudLink slug={slug} onOpen={onOpen} className="flex min-h-16 flex-1 items-center py-2 pl-5 text-[17px] leading-snug font-medium text-balance -outline-offset-4!">
+                <li key={slug} className="flex items-center pr-1 hover:bg-white/5">
+                  <CloudLink slug={slug} onOpen={onOpen} className="flex min-h-11 flex-1 items-center py-1.5 pl-3.5 text-[15px] leading-tight text-balance md:pl-4 -outline-offset-4!">
                     {title}
                   </CloudLink>
                   {tallies && (
                     <>
-                      <VoteButton small value={1} count={up} active={mine[slug] === 1} onVote={(value) => onVote(slug, value)} />
-                      <VoteButton small value={-1} count={down} active={mine[slug] === -1} onVote={(value) => onVote(slug, value)} />
+                      <RowVote value={1} count={up} active={mine[slug] === 1} onVote={(value) => onVote(slug, value)} />
+                      <RowVote value={-1} count={down} active={mine[slug] === -1} onVote={(value) => onVote(slug, value)} />
                     </>
                   )}
                 </li>
