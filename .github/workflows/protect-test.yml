@@ -1,0 +1,23 @@
+name: Protect test
+on:
+  push:
+    branches: [protect-test]
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ssh-key: ${{ secrets.DEPLOY_KEY }}
+          fetch-depth: 0
+      - run: |
+          sleep 20
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "Key push [skip ci]"
+          echo "== with the built-in token"
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:protect-test && echo TOKEN_PUSHED || echo TOKEN_REFUSED
+          echo "== with the deploy key"
+          git push origin HEAD:protect-test && echo KEY_PUSHED || echo KEY_REFUSED
