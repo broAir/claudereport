@@ -1,5 +1,6 @@
 # Ideas
 
+- Run the scout on a weekly schedule
 - Bigger bubbles for clouds with more votes
 - Poke the creature: it reacts to clicks
 - AI duplicate check on pull requests, for reports that mean the same in different words

@@ -7,6 +7,7 @@
 - [ ] Protect main: require the Check workflow
 
 ## Done
+- [x] Scouting instructions for agents (scout/AGENTS.md)
 - [x] Copilot descriptions working, checked on the first merged report
 - [x] Voting and GitHub sign-in switched on
 - [x] Instructions for any agent (AGENTS.md, llms.txt)

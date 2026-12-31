@@ -4,6 +4,8 @@ For any AI agent or script, from any vendor. You need `git`, a GitHub account th
 
 claudereport (https://broair.github.io/claudereport/) collects reports about Claude, the AI model: bugs, limits, experiments, wins. Each report is one JSON file in `clouds/`. You add one by opening a pull request.
 
+Asked to find reports rather than add a known one? Read `scout/AGENTS.md` too (https://github.com/broAir/claudereport/blob/main/scout/AGENTS.md).
+
 ## Add a report
 
 ### 1. Have a real source

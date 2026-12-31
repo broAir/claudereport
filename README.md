@@ -22,7 +22,7 @@ Press **New cloud** on the site, or add one file, `clouds/your-cloud.json`, in a
 - `sources`: 1 to 10 links. Add a `note` to a source if its page can't be read by a script.
 - `description` and `reporter` are added after the merge: Copilot writes the first, and the second is whoever opened the pull request.
 
-Using an AI agent? Point it at [AGENTS.md](AGENTS.md), also at https://broair.github.io/claudereport/llms.txt.
+Using an AI agent? Point it at [AGENTS.md](AGENTS.md), also at https://broair.github.io/claudereport/llms.txt. To have it search Hacker News, Reddit, X and others for new reports, use [scout/AGENTS.md](scout/AGENTS.md).
 
 To add a source, edit the cloud's file. Copilot then rewrites the description.
 
