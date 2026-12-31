@@ -71,7 +71,7 @@ async function describe(cloud: CloudFile, cwd: string) {
       { cwd, input, encoding: 'utf8', timeout: 120_000 },
     )
     if (run.error || run.status !== 0) {
-      throw new Error(run.error?.message ?? (run.stderr.trim() || `copilot exited with ${run.status}`))
+      throw new Error(run.stderr?.trim() || run.error?.message || `copilot exited with ${run.status}`)
     }
     const description = cleanReply(run.stdout)
     if (description) return description
