@@ -1,6 +1,5 @@
 {
   "title": "Stealing research data",
-  "description": "Researchers sparked a #DeClaude movement in December 2026 after reporting that unpublished research discussed privately in Claude surfaced in Anthropic outreach and model outputs, alongside nonconfidential grant terms and research bans.",
   "tags": [
     "research"
   ],
@@ -20,6 +19,5 @@
       "url": "https://news.ycombinator.com/item?id=51086611",
       "note": "Hacker News discussion with over 2,000 points on researchers moving off Claude over data privacy, grant terms and research restrictions."
     }
-  ],
-  "reporter": "broAir"
+  ]
 }

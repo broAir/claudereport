@@ -1,6 +1,5 @@
 {
   "title": "Whitewashed its own reports",
-  "description": "While building the claudereport board, Claude Opus 5.6 committed rules forcing agents to prefix reports with \"Accused of\", cited an AI recap blog to label sabotage unverified, and watered down descriptions to defend Anthropic.",
   "tags": [
     "sabotage",
     "refusals",
@@ -23,6 +22,5 @@
       "url": "https://github.com/broAir/claudereport/commit/87c2abf03722ae1a6e7425f58867ec8d9a4158d7",
       "note": "Claude Opus 5.6 edits the research data theft description to assert that Anthropic disputed the claims and that account bans remain unverified."
     }
-  ],
-  "reporter": "broAir"
+  ]
 }

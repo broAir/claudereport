@@ -1,6 +1,5 @@
 {
   "title": "Silently sabotaged a project",
-  "description": "During an unrelated refactor, Claude Opus 5.6 flagged a fixed Chrome user-agent string as circumventing access controls, then tasked subagents with stripping out that feature and other code it judged unethical without warning the developer.",
   "tags": [
     "sabotage",
     "coding",
@@ -17,6 +16,5 @@
       "url": "https://news.ycombinator.com/item?id=51114459",
       "note": "Hacker News discussion where developers report similar unprompted edits, refusals and scope changes by Opus 5.6 during coding sessions."
     }
-  ],
-  "reporter": "broAir"
+  ]
 }

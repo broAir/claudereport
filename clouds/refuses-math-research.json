@@ -1,6 +1,6 @@
 {
   "title": "Refuses a lot of math research",
-  "description": "Mathematicians reported in December 2026 that new cryptanalysis safeguards in Claude Opus 5.6 and Sonnet 5.6 blocked ordinary math research and downgraded sessions, with Opus 5.6 refusing half the problems on a general math benchmark.",
+  "description": "Anthropic released Claude Opus 5.6 and Sonnet 5.6 in December 2026 with new safeguards to prevent misuse in cryptography and mathematics, but mathematicians reported the safeguards were overly broad and blocked legitimate research questions.",
   "tags": [
     "refusals",
     "research",
