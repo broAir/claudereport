@@ -1,6 +1,9 @@
 import { aboutPath } from './cloud.ts'
 
-const LINKS = [{ label: 'GitHub', url: 'https://github.com/broAir' }]
+const LINKS = [
+  { label: 'X', url: 'https://x.com/0x_adb' },
+  { label: 'GitHub', url: 'https://github.com/broAir' },
+]
 
 /** Under the toolbar on narrow screens, in the corner on wide ones. */
 export function Footer({ onAbout }: { onAbout: () => void }) {
