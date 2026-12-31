@@ -1,0 +1,21 @@
+{
+  "title": "Refuses genealogy research",
+  "tags": [
+    "refusals",
+    "research",
+    "biology",
+    "opus 5.6"
+  ],
+  "sources": [
+    {
+      "title": "Anthropic and Opus 5.6 safeguards block researching your own family tree",
+      "url": "https://news.ycombinator.com/item?id=51000903",
+      "note": "Over 860 points discussing Opus 5.6 halting responses when users prompt it with family tree records, triggering biosafety safeguards on ordinary genealogical queries."
+    },
+    {
+      "title": "False positive: [bio] safeguard stops genealogy work on Opus 5.5 and Fable 5.2",
+      "url": "https://github.com/anthropics/claude-code/issues/117677",
+      "note": "Users report Claude's [bio] risk filter blocks transcription and indexing of historical German church registers and family records, treating names and birthdates as biological hazard material."
+    }
+  ]
+}
