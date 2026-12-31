@@ -2,7 +2,7 @@ import { HOME_TITLE, pageTitle, type Cloud } from '../src/cloud.ts'
 import { allTags, tagName, tagSlug, tagTitle } from '../src/tags.ts'
 
 const HOME_DESCRIPTION =
-  'Community reports about Claude AI and Claude Code: bugs, usage limits, quality drops, experiments and wins. Every report has sources and votes from GitHub users.'
+  'Claude sabotaging? Claude refusing? Got banned? Add it to the board. Sourced user reports on Claude—voted on, stored in Git forever, and indexable.'
 
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')

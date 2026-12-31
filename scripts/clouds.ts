@@ -7,6 +7,7 @@ import { TAG_MAX, TAGS_MAX, tidyTag } from '../src/tags.ts'
 export const DESCRIPTION_MAX = 280
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const GITHUB_NAME = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i
+const HEDGED_TITLE = /\b(accused of|allegedly|reportedly|allegations?|rumou?red to)\b/i
 
 /** One file in clouds/. Description and reporter are filled in after the merge. */
 export type CloudFile = Omit<Cloud, 'added'>
@@ -51,6 +52,9 @@ export function checkCloud(slug: string, data: unknown): string[] {
     if (!['title', 'description', 'tags', 'sources', 'reporter'].includes(key)) errors.push(`unknown field "${key}"`)
   }
   checkText(data.title, TITLE_MAX, 'title', errors)
+  if (typeof data.title === 'string' && HEDGED_TITLE.test(data.title)) {
+    errors.push('title must state what was reported directly, without hedging like "accused of" or "allegedly"')
+  }
   if (data.description !== undefined) checkText(data.description, DESCRIPTION_MAX, 'description', errors)
   if (data.tags !== undefined) checkTags(data.tags, errors)
   if (data.reporter !== undefined && !GITHUB_NAME.test(String(data.reporter))) errors.push('reporter must be a GitHub username')

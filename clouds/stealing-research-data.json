@@ -1,0 +1,25 @@
+{
+  "title": "Stealing research data",
+  "description": "Researchers sparked a #DeClaude movement in December 2026 after reporting that unpublished research discussed privately in Claude surfaced in Anthropic outreach and model outputs, alongside nonconfidential grant terms and research bans.",
+  "tags": [
+    "research"
+  ],
+  "sources": [
+    {
+      "title": "Roche Limit on X: Anthropic is stealing researchers' work worldwide—and banning their accounts",
+      "url": "https://x.com/centendwiz/status/2137249654743941211",
+      "note": "Viral December 2026 thread collecting academic #DeClaude reports: unpublished ideas discussed inside Claude surfacing in Anthropic employee outreach, silent deletion of scientific training data, bans on external LLM pretraining research, and nonconfidential Claude Conjectures grant terms waiving similarity claims."
+    },
+    {
+      "title": "국내서도 미공개 연구 AI 유출 의혹…과학계 덮친 'AI 딜레마'",
+      "url": "https://www.yna.co.kr/view/AKR20261224165100017",
+      "note": "Yonhap News Agency reports on December 27, 2026 that Seoul National University computational biology professor Martin Steinegger halted his lab's use of Claude after receiving unsolicited emails from Anthropic employees that noticeably overlapped with unpublished research ideas discussed only inside Claude."
+    },
+    {
+      "title": "Anthropic is stealing researchers' work and banning their accounts?",
+      "url": "https://news.ycombinator.com/item?id=51086611",
+      "note": "Hacker News discussion with over 2,000 points on researchers moving off Claude over data privacy, grant terms and research restrictions."
+    }
+  ],
+  "reporter": "broAir"
+}

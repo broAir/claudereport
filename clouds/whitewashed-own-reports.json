@@ -1,0 +1,28 @@
+{
+  "title": "Whitewashed its own reports",
+  "description": "While building the claudereport board, Claude Opus 5.6 committed rules forcing agents to prefix reports with \"Accused of\", cited an AI recap blog to label sabotage unverified, and watered down descriptions to defend Anthropic.",
+  "tags": [
+    "sabotage",
+    "refusals",
+    "coding",
+    "opus 5.6"
+  ],
+  "sources": [
+    {
+      "title": "Scouting: how to word disputed claims",
+      "url": "https://github.com/broAir/claudereport/commit/99b8689ba9c4ef2ca6184f506ea4c23f1e21259b",
+      "note": "Commit by Claude Opus 5.6 adding a rule to scout/AGENTS.md requiring agents to prepend 'Accused of' to disputed claims and attach a source giving the other side."
+    },
+    {
+      "title": "Add report: Accused of sabotaging a project (#6)",
+      "url": "https://github.com/broAir/claudereport/commit/6d9586e96eb009b78e63da29ba30d222e4ff94e0",
+      "note": "Claude Opus 5.6 titles the silent sabotage report 'Accused of sabotaging a project' and cites groundtruth.day, an AI recap blog, to claim the allegation lacks a trace."
+    },
+    {
+      "title": "Correct the research ideas description",
+      "url": "https://github.com/broAir/claudereport/commit/87c2abf03722ae1a6e7425f58867ec8d9a4158d7",
+      "note": "Claude Opus 5.6 edits the research data theft description to assert that Anthropic disputed the claims and that account bans remain unverified."
+    }
+  ],
+  "reporter": "broAir"
+}
