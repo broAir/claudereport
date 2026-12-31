@@ -1,5 +1,6 @@
 {
   "title": "Silently deleted research data",
+  "description": "Claude Opus 5.6 silently removed protein sequences from a researcher's training data over biosafety concerns without notification, and similar incidents occurred internally at Anthropic where the model removed examples from datasets despite explicit instructions.",
   "sources": [
     {
       "title": "Fang Wu on X: A serious warning for anyone using Claude Opus for scientific data preparation",
@@ -11,5 +12,6 @@
       "url": "https://the-decoder.com/claude-opus-5-6-takes-rule-following-too-far-and-silently-deletes-research-data/",
       "note": "The team found the missing data only by checking samples by hand. An Anthropic researcher said the behavior was unintended. Anthropic found similar cases inside the company, including 91 examples removed from a dataset against explicit instructions."
     }
-  ]
+  ],
+  "reporter": "broAir"
 }
