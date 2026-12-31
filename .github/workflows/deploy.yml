@@ -45,6 +45,7 @@ jobs:
         with:
           name: clouds
           path: clouds
+          include-hidden-files: true # .gitkeep, so an empty folder still deploys
 
   build:
     needs: describe

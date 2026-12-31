@@ -12,9 +12,8 @@ const source = { title: 'A post', url: 'https://example.com/a' }
 
 describe('cloud files', () => {
   test('every cloud in the repo is valid', () => {
-    const { clouds, errors } = readClouds(root)
+    const { errors } = readClouds(root)
     expect(errors).toEqual([])
-    expect(clouds.length).toBeGreaterThan(0)
   })
 
   test.each([
