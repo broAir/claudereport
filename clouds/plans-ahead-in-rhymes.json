@@ -1,5 +1,6 @@
 {
   "title": "Plans its rhymes ahead of time",
+  "description": "Anthropic researchers discovered that Claude plans what it will say ahead of time in poetry, thinking of possible rhyming words in advance and writing to reach that destination.",
   "sources": [
     {
       "title": "Tracing the thoughts of a large language model",
