@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { checkCloud, git, readClouds, writeCloud, type CloudFile } from '../scripts/clouds.ts'
-import { cleanReply, htmlToText } from '../scripts/summarize.ts'
+import { cleanReply, hackerNewsText, htmlToText, pageText } from '../scripts/summarize.ts'
 import { newCloudUrl, slugify } from '../src/cloud.ts'
 import { tagsFrom } from '../src/tags.ts'
 
@@ -63,6 +63,21 @@ describe('new cloud link', () => {
 describe('descriptions', () => {
   test('page text drops markup and scripts', () => {
     expect(htmlToText('<head><title>x</title></head><p>A &amp; B</p><script>bad()</script>')).toBe('A & B')
+  })
+
+  test('reads the article, not the menus around it', () => {
+    const story = 'What happened, in detail. '.repeat(10)
+    expect(pageText(`<div>Menu</div><article class="x"><p>${story}</p></article><div>Other</div>`)).toBe(story.trim())
+    expect(pageText('<p>Short page</p>')).toBe('Short page')
+  })
+
+  test('follows a Hacker News post to the story it links to', async () => {
+    const post = JSON.stringify({ title: 'Look at this', url: 'https://example.com/story', children: [{ text: 'I &#x2F; we agree' }] })
+    const text = await hackerNewsText(post, async (url) => (url === 'https://example.com/story' ? '<p>The whole story</p>' : ''))
+    expect(text).toContain('POST: Look at this')
+    expect(text).toContain('The whole story')
+    expect(text).toContain('I / we agree')
+    expect(await hackerNewsText(post, () => Promise.reject(new Error('down')))).toContain('POST: Look at this')
   })
 
   test('keeps a plain reply and drops anything odd', () => {
@@ -135,6 +150,13 @@ describe('after a merge and on a pull request', () => {
     commit()
     expect(summarize(dir, 'echo "Please provide the text you want me to summarize."')).toContain('no usable description')
     expect(read(dir, 'fresh')).toEqual(fresh)
+  })
+
+  test('says so when the sources are not enough', () => {
+    const { dir, commit } = repo()
+    writeCloud(dir, fresh)
+    commit()
+    expect(summarize(dir, 'echo NONE')).toContain("the sources don't say what happened")
   })
 
   test('a Copilot failure warns and lets the site deploy', () => {

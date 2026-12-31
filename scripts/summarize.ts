@@ -23,6 +23,7 @@ export function htmlToText(html: string) {
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ')
     .replace(/&(?:#39|#x27|apos|rsquo);/g, "'")
+    .replace(/&#x([\da-f]{1,5});/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
     .replace(/&quot;/g, '"')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
@@ -40,16 +41,39 @@ export function cleanReply(reply: string) {
   return text
 }
 
+/** The article itself where a page marks it, so menus don't use up the space. */
+export function pageText(html: string) {
+  const main = htmlToText(/<(article|main)\b[^>]*>([\s\S]*)<\/\1>/i.exec(html)?.[2] ?? '')
+  return (main.length > 200 ? main : htmlToText(html)).slice(0, PAGE_CHARS)
+}
+
+async function get(url: string) {
+  const res = await fetch(url, {
+    headers: { accept: 'text/html,text/plain,application/json', 'user-agent': 'Mozilla/5.0 (compatible; source-reader)' },
+    signal: AbortSignal.timeout(15_000),
+  })
+  return res.ok && /text|json/.test(res.headers.get('content-type') ?? '') ? (await res.text()).slice(0, 1_000_000) : ''
+}
+
+type HackerNewsPost = { title?: string; url?: string; text?: string; children?: { text?: string }[] }
+
+/** A Hacker News page is mostly comments, so this puts the post and the story it links to first. */
+export async function hackerNewsText(json: string, read: (url: string) => Promise<string>) {
+  const { title, url, text, children = [] } = JSON.parse(json) as HackerNewsPost
+  const story = url?.startsWith('https://') ? await read(url).catch(() => '') : ''
+  return [
+    title && `POST: ${title}`,
+    text && htmlToText(text),
+    story && `LINKED PAGE: ${url}\n${pageText(story)}`,
+    `COMMENTS BY READERS: ${children.map((comment) => htmlToText(comment.text ?? '')).join(' | ').slice(0, 2000)}`,
+  ].filter(Boolean).join('\n')
+}
+
 async function readSource(source: Source) {
   let page = ''
   try {
-    const res = await fetch(source.url, {
-      headers: { accept: 'text/html,text/plain', 'user-agent': 'Mozilla/5.0 (compatible; source-reader)' },
-      signal: AbortSignal.timeout(15_000),
-    })
-    if (res.ok && /text|json/.test(res.headers.get('content-type') ?? '')) {
-      page = htmlToText((await res.text()).slice(0, 1_000_000)).slice(0, PAGE_CHARS)
-    }
+    const post = /^https:\/\/news\.ycombinator\.com\/item\?id=(\d+)/.exec(source.url)?.[1]
+    page = post ? await hackerNewsText(await get(`https://hn.algolia.com/api/v1/items/${post}`), get) : pageText(await get(source.url))
   } catch {
     // An unreadable page still has its title and note.
   }
@@ -60,6 +84,7 @@ async function describe(cloud: CloudFile, cwd: string) {
   const sources = await Promise.all(cloud.sources.map(readSource))
   // Everything goes through stdin: Copilot ignores piped text when -p is used.
   const input = `${PROMPT}\n\nSOURCE MATERIAL\n\nREPORT TITLE: ${cloud.title}\n\n${sources.join('\n\n')}`
+  let reply = ''
   for (let attempt = 0; attempt < 2; attempt++) {
     const run = spawnSync(
       'copilot',
@@ -73,10 +98,15 @@ async function describe(cloud: CloudFile, cwd: string) {
     if (run.error || run.status !== 0) {
       throw new Error(run.stderr?.trim() || run.error?.message || `copilot exited with ${run.status}`)
     }
-    const description = cleanReply(run.stdout)
+    reply = run.stdout.trim()
+    const description = cleanReply(reply)
     if (description) return description
   }
-  throw new Error('Copilot gave no usable description')
+  throw new Error(
+    /^NONE\b/m.test(reply)
+      ? 'the sources don\'t say what happened, add a note or a better source'
+      : `Copilot gave no usable description: ${JSON.stringify(reply.slice(0, 300))}`,
+  )
 }
 
 /** True when nobody has described this title and these sources yet. */

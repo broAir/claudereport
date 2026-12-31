@@ -8,6 +8,7 @@
 - [ ] Protect main: require the Check workflow
 
 ## Done
+- [x] Descriptions follow Hacker News posts to the linked story
 - [x] A page per tag for search engines, in the sitemap
 - [x] Tags on reports: form, filter, checks, agent guides
 - [x] Switch between orbiting clouds and a list of cards with votes
