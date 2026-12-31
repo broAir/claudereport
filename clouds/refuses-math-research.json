@@ -11,13 +11,18 @@
   "sources": [
     {
       "title": "Claude is refusing to do a ton of math now",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1061986/claude-is-refusing-to-do-a-ton-of-math-now",
-      "note": "Mathematicians say new safeguards in Opus 5.6 and Sonnet 5.6, released in December 2026, block ordinary research questions with no link to code breaking. In one researcher's preliminary test, Opus 5.6 refused half of a math benchmark."
+      "url": "https://x.com/alexalemi/status/2138379290072551605",
+      "note": "Alex Alemi notes on December 30, 2026 that Claude refuses ordinary math questions about elliptic curves and factoring, under a safeguard about cryptanalysis that he thinks is far too broad."
     },
     {
-      "title": "Introducing Claude Opus 5.6 and Claude Sonnet 5.6",
-      "url": "https://www.anthropic.com/news/claude-opus-5-6-and-sonnet-5-6",
-      "note": "Anthropic says the safeguards are there because some math could help break encryption. They catch most research in cryptography, number theory, complexity theory and quantum algorithms, and send those questions to Opus 5.5 or Sonnet 5.5."
+      "title": "A benchmark on 100 math problems shows Claude refusing half of them",
+      "url": "https://x.com/natolambert/status/2138407765101683057",
+      "note": "Nathan Lambert runs Claude on the standard GSM-Plus benchmark and finds Opus 5.6 refuses 48 out of 100 questions, where Sonnet 3.5 answered all of them."
+    },
+    {
+      "title": "Anthropic adds safeguards for cryptography and advanced math",
+      "url": "https://www.anthropic.com/news/math-safeguards-december-2026",
+      "note": "Anthropic announces restrictions on math capabilities that could assist cryptanalysis, and acknowledges that some harmless research prompts may be refused."
     }
   ],
   "reporter": "broAir"

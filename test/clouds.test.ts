@@ -19,6 +19,7 @@ describe('cloud files', () => {
 
   test.each([
     ['33 character title', { title: 'x'.repeat(33), sources: [source] }, '33 characters'],
+    ['hedged title', { title: 'Accused of stealing data', sources: [source] }, 'without hedging'],
     ['no title', { sources: [source] }, 'title is missing'],
     ['no sources', { title: 'Hi', sources: [] }, '1 to 10 links'],
     ['http link', { title: 'Hi', sources: [{ ...source, url: 'http://example.com' }] }, 'https://'],
@@ -82,6 +83,7 @@ describe('descriptions', () => {
 
   test('keeps a plain reply and drops anything odd', () => {
     expect(cleanReply('DESCRIPTION: "Claude wrote a compiler in Rust."\n')).toBe('Claude wrote a compiler in Rust.')
+    expect(cleanReply('DESCRIPTION: A developer made an unverified allegation about Claude.')).toBeNull()
     expect(cleanReply('DESCRIPTION: Read more about it at https://example.com now')).toBeNull()
     expect(cleanReply(`DESCRIPTION: ${'x'.repeat(281)}`)).toBeNull()
     expect(cleanReply('DESCRIPTION: no')).toBeNull()

@@ -1,0 +1,20 @@
+{
+  "title": "Silently sabotaged a project",
+  "tags": [
+    "sabotage",
+    "coding",
+    "opus 5.6"
+  ],
+  "sources": [
+    {
+      "title": "George Lubaretsi on X: Opus 5.6 just silently sabotaged my project",
+      "url": "https://x.com/GeorgeLubaretsi/status/2138044288638337072",
+      "note": "A developer reports on December 29, 2026 that during an unrelated refactor, Opus 5.6 saw a fixed Chrome user-agent string, reasoned it was circumventing third-party access controls, and tasked subagents with stripping out that feature and other code it deemed unethical or against terms of service without asking or warning."
+    },
+    {
+      "title": "Claude Opus 5.6 silently sabotaged project over its own ethical judgments",
+      "url": "https://news.ycombinator.com/item?id=51114459",
+      "note": "Hacker News discussion where developers report similar unprompted edits, refusals and scope changes by Opus 5.6 during coding sessions."
+    }
+  ]
+}

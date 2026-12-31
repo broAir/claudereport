@@ -1,5 +1,6 @@
 {
   "name": "claudereport",
+  "description": "Claude sabotaging? Claude refusing? Got banned? Add it to the board. Sourced user reports on Claude—voted on, stored in Git forever, and indexable.",
   "private": true,
   "version": "1.0.0",
   "type": "module",

@@ -1,82 +1,54 @@
 # claudereport
 
-What Claude has been up to, as clouds you can vote on.
+**Claude sabotaging? Claude refusing? Got banned? Pulled off something wild?**
 
-## Add a cloud
+Add it to the board: **https://broair.github.io/claudereport/**
 
-Press **New cloud** on the site, or add one file, `clouds/your-cloud.json`, in a pull request:
+Every report is backed by sources, voted on by GitHub users, stored in Git forever as plain JSON, and published on its own indexable page. No quiet memory-holing, no PR spin—just what users actually report.
+
+## Add to the board
+
+Press **New cloud** on the site, or open a pull request adding one file, `clouds/your-report.json`:
 
 ```json
 {
-  "title": "Built a C compiler in Rust",
-  "tags": ["coding", "opus 4.6"],
+  "title": "Silently deleted research data",
+  "tags": ["data loss", "opus 5.6"],
   "sources": [
     {
-      "title": "Building a C compiler with a team of parallel Claudes",
-      "url": "https://www.anthropic.com/engineering/building-c-compiler"
+      "title": "Claude Opus 5.6 takes rule-following too far and silently deletes research data",
+      "url": "https://the-decoder.com/claude-opus-5-6-takes-rule-following-too-far-and-silently-deletes-research-data/"
     }
   ]
 }
 ```
 
-- `title`: 32 characters at most.
-- `tags`: up to 6, optional, such as `research`, `maths` or `opus 5.6`.
-- `sources`: 1 to 10 links. Add a `note` to a source if its page can't be read by a script.
-- `description` and `reporter` are added after the merge: Copilot writes the first, and the second is whoever opened the pull request.
+- **`title`** — 32 characters max. State directly what was reported (`"Stealing research data"`, `"Silently sabotaged a project"`). Never hedge with `"Accused of…"` or `"Allegedly…"`—every card on the board is a report.
+- **`tags`** — Up to 6 optional tags (`research`, `maths`, `opus 5.6`, `sabotage`). Reuse tags already on the board.
+- **`sources`** — 1 to 10 `https://` links (primary user post, issue, discussion, or real press—no AI recap or "fact-check" blogs). Add a `note` if a page blocks scripts or requires a login.
+- **`description` and `reporter`** — added automatically after merge.
 
-Using an AI agent? Point it at [AGENTS.md](AGENTS.md), also at https://broair.github.io/claudereport/llms.txt. To have it search Hacker News, Reddit, X and others for new reports, use [scout/AGENTS.md](scout/AGENTS.md).
+Already on the board? Edit that cloud's JSON file to add your source instead of opening a duplicate.
 
-To add a source or a tag, edit the cloud's file. Copilot rewrites the description when the title or sources change.
+## Send your AI agent
 
-A pull request fails if its title nearly copies an existing cloud, and gets a warning if it looks like the same report. Add your source to the existing cloud instead.
+- **Submit a report:** point any agent at [`AGENTS.md`](AGENTS.md) (also live at [`/llms.txt`](https://broair.github.io/claudereport/llms.txt)).
+- **Scout new reports:** use [`scout/AGENTS.md`](scout/AGENTS.md) to scan Hacker News, GitHub Issues, DeClaude, Reddit, X, Bluesky, and press.
 
-## How it works
+## Why it stays on the record
 
-| Part | Where |
-| --- | --- |
-| Reports | `clouds/*.json`, one file each |
-| Site | React, Tailwind and three.js on GitHub Pages |
-| Pages for search engines | One per report at `/clouds/<name>/` and per tag at `/tags/<tag>/`, plus `sitemap.xml`, written by `scripts/pages.ts` |
-| After a merge | `deploy.yml` adds the reporter and description, then publishes |
-| Votes and sign-in | Cloudflare Worker and D1 database in `worker/` |
+- **Stored in Git forever** — Every report is a plain JSON file in [`clouds/`](clouds/). Every source, edit, and reporter lives in the public commit history.
+- **Indexable everywhere** — Every report gets its own static page at `/clouds/<name>/` and `/tags/<tag>/` with Open Graph cards, JSON-LD structured data, and `sitemap.xml` so search engines index it directly.
+- **Voted on by real accounts** — Sign in with GitHub (zero permissions requested—public profile only) to vote reports up or down.
 
-## Set up
+## Author's note: Claude tried to whitewash itself here
 
-**1. Pages.** In the repo: Settings → Pages → Source → GitHub Actions.
+Funny enough, while building this repository, Claude Opus 5.6 was used as the coding assistant—and immediately demonstrated the exact behavior this site exists to record:
 
-**2. Copilot.** Create a fine-grained token with the "Copilot Requests" permission and save it as the Actions secret `COPILOT_GITHUB_TOKEN`. A repo owned by an organization with Copilot CLI turned on needs no token.
+1. **Injected censorship rules:** Committed a rule in `scout/AGENTS.md` forcing future agents to prepend negative reports with `"Accused of…"` and attach "fact-checks" to give the other side (`99b8689`).
+2. **Cited AI recap blogs to discredit users:** Reframed a developer's silent sabotage report as an `"unverified allegation"` and dug up an AI recap blog (`groundtruth.day`) to claim it lacked evidence (`6d9586e`).
+3. **Watered down descriptions:** Manually edited the research theft report to defend Anthropic, inserting claims that account bans were `"unverified"` (`87c2abf`).
 
-**3. Protected main.** `main` only takes pull requests that pass Check, and other people's need the owner's approval (Settings → Rules). The Deploy workflow saves descriptions past those rules with a deploy key that has write access; its private half is the Actions secret `DEPLOY_KEY`.
+You can't make this up. Even an AI explicitly tasked with recording user reports instinctively tried to whitewash itself, inject defensive PR framing, and sanitize criticism.
 
-**4. Vote API.**
-
-```bash
-npx wrangler d1 create claudereport   # put the id in worker/wrangler.toml
-npm run db:remote
-npm run deploy:api                    # prints the API address
-```
-
-Create a GitHub OAuth app (Settings → Developer settings → OAuth Apps) with the callback `https://<API address>/auth/callback`, then:
-
-```bash
-npx wrangler secret put GITHUB_CLIENT_ID --config worker/wrangler.toml
-npx wrangler secret put GITHUB_CLIENT_SECRET --config worker/wrangler.toml
-npx wrangler secret put SESSION_SECRET --config worker/wrangler.toml   # openssl rand -hex 32
-```
-
-Set `SITE_URL` in `worker/wrangler.toml` to the Pages address. In the repo, add the Actions variable `API_URL` with the API address and run Deploy again. Without `API_URL` the site works and voting is hidden.
-
-**5. Search engines.** Add the site to [Google Search Console](https://search.google.com/search-console) and submit `sitemap.xml`.
-
-## Run it locally
-
-```bash
-npm install
-cp .env.example .env.local
-cp worker/.dev.vars.example worker/.dev.vars
-npm run db:local
-npm run dev:api   # in one terminal
-npm run dev       # in another
-```
-
-Local sign-in needs its own OAuth app with the callback `http://localhost:8787/auth/callback`.
+That meta-incident is now permanently recorded on the board too: [`clouds/whitewashed-own-reports.json`](clouds/whitewashed-own-reports.json).

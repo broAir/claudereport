@@ -1,7 +1,7 @@
 import { tagSlug } from './tags.ts'
 
 export const TITLE_MAX = 32
-export const HOME_TITLE = 'Claude AI reports: bugs, wins and weird moments | claudereport'
+export const HOME_TITLE = 'Claude sabotaging? Refusing? Got banned? | claudereport'
 export const pageTitle = (cloud: Cloud) => `${cloud.title} | Claude AI report`
 
 export type Source = { title: string; url: string; note?: string }
