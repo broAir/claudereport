@@ -16,6 +16,7 @@
     "check:clouds": "node scripts/validate.ts",
     "check:pr": "node scripts/check-pr.ts",
     "credit": "node scripts/credit.ts",
+    "scout": "node scripts/scout.ts",
     "summarize": "node scripts/summarize.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
