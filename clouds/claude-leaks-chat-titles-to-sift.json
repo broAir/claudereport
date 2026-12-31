@@ -6,8 +6,14 @@
   ],
   "sources": [
     {
-      "title": "YC",
-      "url": "https://news.ycombinator.com/item?id=51130170"
+      "title": "Claude Desktop Cache Evidence: Sift Science (s-cdn.anthropic.com)",
+      "url": "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
+      "note": "One Claude Desktop user on macOS published files from their own cache. They say these show chat titles, an account ID and device details being sent to Sift, a fraud detection company, through an Anthropic web address. They say message text was not included in this request, and that Anthropic publicly lists Sift as a provider for fraud and abuse detection."
+    },
+    {
+      "title": "Claude Sift Beacon Evidence",
+      "url": "https://news.ycombinator.com/item?id=51130170",
+      "note": "Discussion of the published files. Many commenters object to chat titles being shared, and some question whether it is a problem."
     }
   ],
   "reporter": "broAir"
