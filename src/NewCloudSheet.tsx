@@ -17,11 +17,11 @@ function Field({ label, hint, ...input }: { label: string; hint?: string } & Inp
   )
 }
 
-type Props = { clouds: Cloud[]; startWith: string; onOpen: (slug: string) => void; onClose: () => void }
+type Props = { clouds: Cloud[]; reporter?: string; startWith: string; onOpen: (slug: string) => void; onClose: () => void }
 
 const clip = (title: string) => [...title].slice(0, TITLE_MAX).join('')
 
-export function NewCloudSheet({ clouds, startWith, onOpen, onClose }: Props) {
+export function NewCloudSheet({ clouds, reporter, startWith, onOpen, onClose }: Props) {
   const [title, setTitle] = useState(clip(startWith))
   const [url, setUrl] = useState('')
   const [name, setName] = useState('')
@@ -30,7 +30,7 @@ export function NewCloudSheet({ clouds, startWith, onOpen, onClose }: Props) {
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    open(newCloudUrl(title.trim(), { title: name.trim(), url: url.trim() }, clouds.map((cloud) => cloud.slug)), '_blank', 'noopener')
+    open(newCloudUrl(title.trim(), { title: name.trim(), url: url.trim() }, clouds.map((cloud) => cloud.slug), reporter), '_blank', 'noopener')
     onClose()
   }
 

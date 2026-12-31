@@ -1,0 +1,11 @@
+{
+  "title": "Can hang up on abusive chats",
+  "description": "Claude Opus 4 and 4.1 gained the ability to end a chat in rare cases of persistently harmful or abusive messages. It came out of Anthropic’s work on model welfare.",
+  "sources": [
+    {
+      "title": "Claude Opus 4 and 4.1 can now end a rare subset of conversations",
+      "url": "https://www.anthropic.com/research/end-subset-conversations"
+    }
+  ],
+  "reporter": "broAir"
+}

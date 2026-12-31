@@ -1,0 +1,11 @@
+{
+  "title": "Got forgetful in spring 2026",
+  "description": "A bug kept clearing Claude’s older thinking on every turn of resumed sessions, so Claude Code seemed forgetful and repetitive. It was one of three changes behind weeks of quality complaints.",
+  "sources": [
+    {
+      "title": "An update on recent Claude Code quality reports",
+      "url": "https://www.anthropic.com/engineering/april-23-postmortem"
+    }
+  ],
+  "reporter": "broAir"
+}

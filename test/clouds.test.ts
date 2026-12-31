@@ -1,10 +1,9 @@
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { parse } from 'yaml'
 import { describe, expect, test } from 'vitest'
-import { checkCloud, cloudHash, loadSite, readClouds, readSummary } from '../scripts/clouds.ts'
+import { checkCloud, git, readClouds, writeCloud, type CloudFile } from '../scripts/clouds.ts'
 import { cleanReply, htmlToText } from '../scripts/summarize.ts'
 import { newCloudUrl, slugify } from '../src/cloud.ts'
 
@@ -12,10 +11,10 @@ const root = join(import.meta.dirname, '..')
 const source = { title: 'A post', url: 'https://example.com/a' }
 
 describe('cloud files', () => {
-  test('every cloud in the repo is valid and has a current description', () => {
+  test('every cloud in the repo is valid', () => {
     const { clouds, errors } = readClouds(root)
     expect(errors).toEqual([])
-    expect(loadSite(root).length).toBe(clouds.length)
+    expect(clouds.length).toBeGreaterThan(0)
   })
 
   test.each([
@@ -25,7 +24,9 @@ describe('cloud files', () => {
     ['http link', { title: 'Hi', sources: [{ ...source, url: 'http://example.com' }] }, 'https://'],
     ['script link', { title: 'Hi', sources: [{ ...source, url: 'javascript:alert(1)' }] }, 'https://'],
     ['same link twice', { title: 'Hi', sources: [source, source] }, 'repeats a link'],
-    ['handwritten description', { title: 'Hi', description: 'x', sources: [source] }, 'generated after merge'],
+    ['281 character description', { title: 'Hi', description: 'x'.repeat(281), sources: [source] }, '281 characters'],
+    ['a link as reporter', { title: 'Hi', reporter: 'a/../b', sources: [source] }, 'GitHub username'],
+    ['made-up field', { title: 'Hi', votes: 99, sources: [source] }, 'unknown field'],
     ['a plain string', 'Hi', 'must contain'],
   ])('rejects %s', (_, data, message) => {
     expect(checkCloud('ok', data).join()).toContain(message)
@@ -43,9 +44,9 @@ describe('cloud files', () => {
 describe('new cloud link', () => {
   test('makes a file that passes the check, whatever the title', () => {
     const title = 'It\'s: "odd" # {yes} – ok'
-    const url = new URL(newCloudUrl(title, source, []))
-    const data = parse(url.searchParams.get('value')!)
-    expect(data).toEqual({ title, sources: [source] })
+    const url = new URL(newCloudUrl(title, source, [], 'octocat'))
+    const data = JSON.parse(url.searchParams.get('value')!)
+    expect(data).toEqual({ title, sources: [source], reporter: 'octocat' })
     expect(checkCloud(slugify(title, []), data)).toEqual([])
   })
 
@@ -67,41 +68,95 @@ describe('descriptions', () => {
     expect(cleanReply('no')).toBeNull()
   })
 
-  /** Runs the real script against a stand-in for the copilot command. */
-  function summarizeWith(copilot: string) {
-    const dir = mkdtempSync(join(tmpdir(), 'summarize-'))
+})
+
+describe('after a merge and on a pull request', () => {
+  const old: CloudFile = { slug: 'old', title: 'Found 22 Firefox bugs', description: 'Claude found bugs in Firefox.', sources: [source], reporter: 'ann' }
+  const fresh: CloudFile = { slug: 'fresh', title: 'Fresh', sources: [{ title: 'Local', url: 'https://localhost:1/x', note: 'The note text' }] }
+
+  /** A small git repo with one described cloud on main. */
+  function repo() {
+    const dir = mkdtempSync(join(tmpdir(), 'clouds-'))
     mkdirSync(join(dir, 'clouds'))
-    mkdirSync(join(dir, 'summaries'))
-    mkdirSync(join(dir, 'bin'))
-    cpSync(join(root, 'clouds/c-compiler.yml'), join(dir, 'clouds/c-compiler.yml'))
-    cpSync(join(root, 'summaries/c-compiler.json'), join(dir, 'summaries/c-compiler.json'))
-    writeFileSync(
-      join(dir, 'clouds/fresh.yml'),
-      'title: Fresh\nsources:\n  - title: Local\n    url: https://localhost:1/x\n    note: The note text\n',
-    )
-    writeFileSync(join(dir, 'bin/copilot'), `#!/bin/sh\n${copilot}\n`)
-    chmodSync(join(dir, 'bin/copilot'), 0o755)
-    const run = spawnSync(process.execPath, [join(root, 'scripts/summarize.ts')], {
+    git(dir, 'init', '-q', '-b', 'main')
+    writeCloud(dir, old)
+    const commit = () => {
+      git(dir, 'add', 'clouds')
+      git(dir, '-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-qm', 'x')
+    }
+    commit()
+    return { dir, commit, base: git(dir, 'rev-parse', 'HEAD').trim() }
+  }
+  const read = (dir: string, slug: string) => readClouds(dir).clouds.find((c) => c.slug === slug)
+
+  function summarize(dir: string, copilot: string) {
+    const bin = mkdtempSync(join(tmpdir(), 'bin-'))
+    writeFileSync(join(bin, 'copilot'), `#!/bin/sh\n${copilot}\n`)
+    chmodSync(join(bin, 'copilot'), 0o755)
+    return spawnSync(process.execPath, [join(root, 'scripts/summarize.ts')], {
       cwd: dir,
       encoding: 'utf8',
-      env: { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH}`, SEEN: join(dir, 'seen') },
-    })
-    return { dir, run }
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, SEEN: join(bin, 'seen') },
+    }).stdout + (copilot.includes('SEEN') ? readFileSync(join(bin, 'seen'), 'utf8') : '')
   }
 
-  test('only new clouds go to Copilot, with their sources piped in', () => {
-    const { dir, run } = summarizeWith('cat > "$SEEN"; echo "Claude did a fresh new thing."')
-    expect(run.status).toBe(0)
-    expect(run.stdout).toContain('1 of 2 clouds')
-    expect(readFileSync(join(dir, 'seen'), 'utf8')).toContain('NOTE: The note text')
-    const fresh = readClouds(dir).clouds.find((c) => c.slug === 'fresh')!
-    expect(readSummary(dir, 'fresh')).toEqual({ hash: cloudHash(fresh), description: 'Claude did a fresh new thing.' })
+  test('describes a new cloud from its sources and leaves the rest alone', () => {
+    const { dir, commit } = repo()
+    writeCloud(dir, fresh)
+    commit()
+    const out = summarize(dir, 'cat > "$SEEN"; echo "Claude did a fresh new thing."')
+    expect(out).toContain('1 of 2 clouds')
+    expect(out).toContain('NOTE: The note text')
+    expect(read(dir, 'fresh')).toEqual({ ...fresh, description: 'Claude did a fresh new thing.' })
+    expect(read(dir, 'old')).toEqual(old)
+  })
+
+  test('describes a cloud again once it gains a source, and only once', () => {
+    const { dir, commit } = repo()
+    writeCloud(dir, { ...old, sources: [source, fresh.sources[0]] })
+    commit()
+    expect(summarize(dir, 'echo "Claude found even more bugs."')).toContain('1 of 1 clouds')
+    commit()
+    expect(summarize(dir, 'echo "Should not be asked again."')).toContain('0 of 1 clouds')
+    expect(read(dir, 'old')!.description).toBe('Claude found even more bugs.')
   })
 
   test('a Copilot failure warns and lets the site deploy', () => {
-    const { dir, run } = summarizeWith('echo "no access" >&2; exit 1')
-    expect(run.status).toBe(0)
-    expect(run.stdout).toContain('::warning::fresh has no new description: no access')
-    expect(loadSite(dir).find((c) => c.slug === 'fresh')!.description).toBeNull()
+    const { dir, commit } = repo()
+    writeCloud(dir, fresh)
+    commit()
+    expect(summarize(dir, 'echo "no access" >&2; exit 1')).toContain('::warning::fresh has no new description: no access')
+    expect(read(dir, 'fresh')).toEqual(fresh)
+  })
+
+  function checkPr(change: (dir: string) => void) {
+    const { dir, commit, base } = repo()
+    change(dir)
+    commit()
+    const run = spawnSync(process.execPath, [join(root, 'scripts/check-pr.ts'), base, 'bob'], { cwd: dir, encoding: 'utf8' })
+    return { ok: run.status === 0, out: run.stdout + run.stderr }
+  }
+
+  test('accepts a new cloud and a new source', () => {
+    expect(checkPr((dir) => writeCloud(dir, { ...fresh, reporter: 'Bob' }))).toEqual({ ok: true, out: '' })
+    expect(checkPr((dir) => writeCloud(dir, { ...old, sources: [source, fresh.sources[0]] }))).toEqual({ ok: true, out: '' })
+  })
+
+  test.each([
+    ['a copied title', { ...fresh, title: 'Found 22 bugs in Firefox' }, 'Already reported: "Found 22 Firefox bugs"'],
+    ['a handwritten description', { ...fresh, description: 'Mine.' }, 'Remove the description'],
+    ['an edited description', { ...old, description: 'Mine.' }, 'Leave the description'],
+    ["someone else's name", { ...fresh, reporter: 'ann' }, 'The reporter must be you, bob'],
+    ['a changed reporter', { ...old, reporter: 'bob' }, 'Leave the reporter'],
+  ])('refuses %s', (_, cloud, message) => {
+    const { ok, out } = checkPr((dir) => writeCloud(dir, cloud))
+    expect(ok).toBe(false)
+    expect(out).toContain(message)
+  })
+
+  test('warns about a report that shares a source', () => {
+    const { ok, out } = checkPr((dir) => writeCloud(dir, { ...fresh, sources: [source] }))
+    expect(ok).toBe(true)
+    expect(out).toContain('::warning file=clouds/fresh.json::Might be the same report')
   })
 })

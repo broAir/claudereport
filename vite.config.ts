@@ -2,29 +2,49 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { loadSite } from './scripts/clouds.ts'
+import { cloudPage, homePage, sitemap } from './scripts/pages.ts'
 
-/** Serves the clouds to the app as `virtual:clouds`, and their names to the vote API as clouds.json. */
+// Full public address with the final slash; search engines need it in every page.
+const SITE_URL = process.env.SITE_URL || 'https://broair.github.io/claudereport/'
+
+/** Serves the clouds to the app as `virtual:clouds`, and writes a page for each one. */
 function clouds(): Plugin {
   const id = '\0virtual:clouds'
-  const root = import.meta.dirname
-  const slugs = () => JSON.stringify(loadSite(root).map((cloud) => cloud.slug))
+  const site = loadSite(import.meta.dirname)
+  const slugs = JSON.stringify(site.map((cloud) => cloud.slug))
   return {
     name: 'clouds',
     resolveId: (source) => (source === 'virtual:clouds' ? id : undefined),
-    load: (source) => (source === id ? `export default ${JSON.stringify(loadSite(root))}` : undefined),
-    generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'clouds.json', source: slugs() })
+    load: (source) => (source === id ? `export default ${JSON.stringify(site)}` : undefined),
+    transformIndexHtml: {
+      order: 'post',
+      // The build fills in every page below; the dev server only has this one.
+      handler: (html, { server }) => (server ? homePage(html, SITE_URL, site) : html),
+    },
+    generateBundle: {
+      order: 'post',
+      handler(_, bundle) {
+        const index = bundle['index.html']
+        if (index?.type !== 'asset') throw new Error('index.html is missing from the build')
+        const template = String(index.source)
+        index.source = homePage(template, SITE_URL, site)
+        for (const cloud of site) {
+          this.emitFile({ type: 'asset', fileName: `clouds/${cloud.slug}/index.html`, source: cloudPage(template, SITE_URL, site, cloud) })
+        }
+        this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(SITE_URL, site) })
+        this.emitFile({ type: 'asset', fileName: 'clouds.json', source: slugs })
+      },
     },
     configureServer(server) {
       server.middlewares.use('/clouds.json', (_req, res) => {
         res.setHeader('content-type', 'application/json')
-        res.end(slugs())
+        res.end(slugs)
       })
     },
   }
 }
 
-export default defineConfig({
-  base: './',
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? new URL(SITE_URL).pathname : '/',
   plugins: [react(), tailwindcss(), clouds()],
-})
+}))

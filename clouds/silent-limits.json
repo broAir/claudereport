@@ -1,0 +1,11 @@
+{
+  "title": "Usage limits shrank silently",
+  "description": "In July 2025, heavy Claude Code users hit unexpectedly tight limits with no announcement. Many of them were on the $200-a-month Max plan.",
+  "sources": [
+    {
+      "title": "Anthropic tightens usage limits for Claude Code, without telling users",
+      "url": "https://techcrunch.com/2025/07/17/anthropic-tightens-usage-limits-for-claude-code-without-telling-users/"
+    }
+  ],
+  "reporter": "broAir"
+}

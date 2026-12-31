@@ -2,13 +2,12 @@
 // title or sources changed. Page text is untrusted, so Copilot gets it as piped
 // context, runs in an empty folder, and has every tool denied.
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { cloudHash, readClouds, readSummary, summaryPath, type CloudFile } from './clouds.ts'
+import { cloudAt, cloudsOrThrow, DESCRIPTION_MAX, git, writeCloud, type CloudFile } from './clouds.ts'
 import type { Source } from '../src/cloud.ts'
 
-const DESCRIPTION_MAX = 280
 const PAGE_CHARS = 6000
 
 const PROMPT = `The piped text is source material for one report about Claude, the AI model.
@@ -77,28 +76,32 @@ async function describe(cloud: CloudFile, cwd: string) {
   throw new Error('Copilot gave no usable description')
 }
 
+/** True when nobody has described this title and these sources yet. */
+export function needsDescription(root: string, cloud: CloudFile) {
+  if (!cloud.description) return true
+  const written = git(root, 'log', '-1', '-G"description":', '--format=%H', '--', `clouds/${cloud.slug}.json`).trim()
+  const then = written && cloudAt(root, written, cloud.slug)
+  const facts = ({ title, sources }: Pick<CloudFile, 'title' | 'sources'>) => JSON.stringify([title, sources])
+  return Boolean(then) && facts(then as CloudFile) !== facts(cloud)
+}
+
 async function main() {
   const root = process.cwd()
-  const { clouds, errors } = readClouds(root)
-  if (errors.length) throw new Error(errors.join('\n'))
-  const stale = clouds.filter((cloud) => readSummary(root, cloud.slug)?.hash !== cloudHash(cloud))
+  const clouds = cloudsOrThrow(root)
+  const waiting = clouds.filter((cloud) => needsDescription(root, cloud))
   const cwd = mkdtempSync(join(tmpdir(), 'cloud-'))
-  mkdirSync(join(root, 'summaries'), { recursive: true })
 
-  for (const cloud of stale) {
+  for (const cloud of waiting) {
     try {
       const description = await describe(cloud, cwd)
-      writeFileSync(
-        summaryPath(root, cloud.slug),
-        JSON.stringify({ hash: cloudHash(cloud), description }, null, 2) + '\n',
-      )
+      writeCloud(root, { ...cloud, description })
       console.log(`${cloud.slug}: ${description}`)
     } catch (e) {
       // The site still deploys; this cloud is tried again on the next run.
       console.log(`::warning::${cloud.slug} has no new description: ${(e as Error).message.replace(/\s+/g, ' ')}`)
     }
   }
-  console.log(`${stale.length} of ${clouds.length} clouds needed a description`)
+  console.log(`${waiting.length} of ${clouds.length} clouds needed a description`)
 }
 
 if (import.meta.main) await main()

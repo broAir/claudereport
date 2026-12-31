@@ -1,0 +1,15 @@
+{
+  "title": "Skips rules in CLAUDE.md",
+  "description": "Users reported that Claude Code ignored explicit CLAUDE.md rules. One put it at about half of sessions, even with rules worded as MUST and NEVER.",
+  "sources": [
+    {
+      "title": "Claude Not Reading Claude.md",
+      "url": "https://github.com/anthropics/claude-code/issues/17530"
+    },
+    {
+      "title": "Claude Code ignores most instructions from CLAUDE.md",
+      "url": "https://github.com/anthropics/claude-code/issues/6120"
+    }
+  ],
+  "reporter": "broAir"
+}

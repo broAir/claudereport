@@ -4,28 +4,37 @@ What Claude has been up to, as clouds you can vote on.
 
 ## Add a cloud
 
-Press **New cloud** on the site, or add `clouds/your-cloud.yml` in a pull request:
+Press **New cloud** on the site, or add one file, `clouds/your-cloud.json`, in a pull request:
 
-```yaml
-title: Built a C compiler in Rust # 32 characters at most
-sources:
-  - title: Building a C compiler with a team of parallel Claudes
-    url: https://www.anthropic.com/engineering/building-c-compiler
-    note: Optional. Helps when the page can't be read by a script.
+```json
+{
+  "title": "Built a C compiler in Rust",
+  "sources": [
+    {
+      "title": "Building a C compiler with a team of parallel Claudes",
+      "url": "https://www.anthropic.com/engineering/building-c-compiler"
+    }
+  ]
+}
 ```
 
-A pull request fails if its title nearly copies an existing cloud, and gets a warning if it looks like the same report. Add your source to the existing cloud instead.
+- `title`: 32 characters at most.
+- `sources`: 1 to 10 links. Add a `note` to a source if its page can't be read by a script.
+- `description` and `reporter` are added after the merge: Copilot writes the first, and the second is whoever opened the pull request.
 
-To add a source, edit the cloud's file. After the merge, Copilot writes the description and the site redeploys.
+To add a source, edit the cloud's file. Copilot then rewrites the description.
+
+A pull request fails if its title nearly copies an existing cloud, and gets a warning if it looks like the same report. Add your source to the existing cloud instead.
 
 ## How it works
 
 | Part | Where |
 | --- | --- |
+| Reports | `clouds/*.json`, one file each |
 | Site | React, Tailwind and three.js on GitHub Pages |
-| Clouds | `clouds/*.yml`, checked on every pull request |
-| Descriptions | `summaries/*.json`, written by Copilot CLI in `deploy.yml` |
-| Sign-in and votes | Cloudflare Worker and D1 database in `worker/` |
+| Pages for search engines | One per report at `/clouds/<name>/`, plus `sitemap.xml`, written by `scripts/pages.ts` |
+| After a merge | `deploy.yml` adds the reporter and description, then publishes |
+| Votes and sign-in | Cloudflare Worker and D1 database in `worker/` |
 
 ## Set up
 
@@ -50,6 +59,8 @@ npx wrangler secret put SESSION_SECRET --config worker/wrangler.toml   # openssl
 ```
 
 Set `SITE_URL` in `worker/wrangler.toml` to the Pages address. In the repo, add the Actions variable `API_URL` with the API address and run Deploy again. Without `API_URL` the site works and voting is hidden.
+
+**4. Search engines.** Add the site to [Google Search Console](https://search.google.com/search-console) and submit `sitemap.xml`.
 
 ## Run it locally
 

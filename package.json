@@ -13,7 +13,8 @@
     "db:remote": "wrangler d1 migrations apply claudereport --remote --config worker/wrangler.toml",
     "deploy:api": "wrangler deploy --config worker/wrangler.toml",
     "check:clouds": "node scripts/validate.ts",
-    "check:similar": "node scripts/similar.ts",
+    "check:pr": "node scripts/check-pr.ts",
+    "credit": "node scripts/credit.ts",
     "summarize": "node scripts/summarize.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -23,8 +24,7 @@
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.188.0",
-    "yaml": "^2.9.1"
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261227.1",

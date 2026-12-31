@@ -1,7 +1,9 @@
 export const TITLE_MAX = 32
+export const HOME_TITLE = 'Claude AI reports: bugs, wins and weird moments | claudereport'
+export const pageTitle = (cloud: Cloud) => `${cloud.title} | Claude AI report`
 
 export type Source = { title: string; url: string; note?: string }
-export type Cloud = { slug: string; title: string; sources: Source[]; description: string | null; added: number }
+export type Cloud = { slug: string; title: string; description?: string; sources: Source[]; reporter?: string; added: number }
 export type Tally = { up: number; down: number }
 export type Vote = 1 | -1 | 0
 
@@ -16,17 +18,13 @@ export function slugify(title: string, taken: string[]) {
 }
 
 /** GitHub's new-file page with the cloud filled in. It forks and opens a pull request for visitors. */
-export function newCloudUrl(title: string, source: Source, taken: string[]) {
-  // JSON strings are valid YAML, so any title is quoted safely.
-  const file = [
-    `title: ${JSON.stringify(title)}`,
-    'sources:',
-    `  - title: ${JSON.stringify(source.title)}`,
-    `    url: ${JSON.stringify(source.url)}`,
-    '',
-  ].join('\n')
-  const query = new URLSearchParams({ filename: `clouds/${slugify(title, taken)}.yml`, value: file })
+export function newCloudUrl(title: string, source: Source, taken: string[], reporter?: string) {
+  const file = JSON.stringify({ title, sources: [source], reporter }, null, 2) + '\n'
+  const query = new URLSearchParams({ filename: `clouds/${slugify(title, taken)}.json`, value: file })
   return `${REPO_URL}/new/main?${query}`
 }
 
-export const editCloudUrl = (slug: string) => `${REPO_URL}/edit/main/clouds/${slug}.yml`
+/** Every cloud has its own page, so it can be linked, shared and found. */
+export const cloudPath = (slug: string) => `${import.meta.env.BASE_URL}clouds/${slug}/`
+
+export const editCloudUrl = (slug: string) => `${REPO_URL}/edit/main/clouds/${slug}.json`

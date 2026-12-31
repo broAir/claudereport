@@ -1,15 +1,14 @@
 import { spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parse } from 'yaml'
 import { TITLE_MAX, type Cloud } from '../src/cloud.ts'
 
-const NOTE_MAX = 500
+export const DESCRIPTION_MAX = 280
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const GITHUB_NAME = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i
 
-export type CloudFile = Omit<Cloud, 'description' | 'added'>
-export type Summary = { hash: string; description: string }
+/** One file in clouds/. Description and reporter are filled in after the merge. */
+export type CloudFile = Omit<Cloud, 'added'>
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -38,10 +37,11 @@ export function checkCloud(slug: string, data: unknown): string[] {
   if (!isObject(data)) return [...errors, 'file must contain a title and sources']
 
   for (const key of Object.keys(data)) {
-    if (key === 'description') errors.push('remove description, it is generated after merge')
-    else if (key !== 'title' && key !== 'sources') errors.push(`unknown field "${key}"`)
+    if (!['title', 'description', 'sources', 'reporter'].includes(key)) errors.push(`unknown field "${key}"`)
   }
   checkText(data.title, TITLE_MAX, 'title', errors)
+  if (data.description !== undefined) checkText(data.description, DESCRIPTION_MAX, 'description', errors)
+  if (data.reporter !== undefined && !GITHUB_NAME.test(String(data.reporter))) errors.push('reporter must be a GitHub username')
 
   const { sources } = data
   if (!Array.isArray(sources) || sources.length < 1 || sources.length > 10) {
@@ -56,7 +56,7 @@ export function checkCloud(slug: string, data: unknown): string[] {
     }
     checkText(source.title, 120, `${at} title`, errors)
     checkUrl(source.url, `${at} url`, errors)
-    if (source.note !== undefined) checkText(source.note, NOTE_MAX, `${at} note`, errors)
+    if (source.note !== undefined) checkText(source.note, 500, `${at} note`, errors)
     if (seen.has(source.url)) errors.push(`${at} repeats a link`)
     seen.add(source.url)
   })
@@ -68,13 +68,13 @@ export function readClouds(root: string): { clouds: CloudFile[]; errors: string[
   const clouds: CloudFile[] = []
   const errors: string[] = []
   for (const name of readdirSync(dir).filter((n) => !n.startsWith('.')).sort()) {
-    if (!name.endsWith('.yml')) {
-      errors.push(`clouds/${name}: file must end in .yml`)
+    if (!name.endsWith('.json')) {
+      errors.push(`clouds/${name}: file must end in .json`)
       continue
     }
-    const slug = name.slice(0, -4)
+    const slug = name.slice(0, -'.json'.length)
     try {
-      const data = parse(readFileSync(join(dir, name), 'utf8'))
+      const data = JSON.parse(readFileSync(join(dir, name), 'utf8'))
       const found = checkCloud(slug, data)
       errors.push(...found.map((e) => `clouds/${name}: ${e}`))
       if (!found.length) clouds.push({ slug, ...data })
@@ -85,28 +85,32 @@ export function readClouds(root: string): { clouds: CloudFile[]; errors: string[
   return { clouds, errors }
 }
 
-/** Changes whenever the title or sources change, which marks a summary as stale. */
-export const cloudHash = ({ title, sources }: CloudFile) =>
-  createHash('sha256')
-    .update(JSON.stringify([title, sources.map((s) => [s.title, s.url, s.note ?? ''])]))
-    .digest('hex')
-    .slice(0, 16)
+export const cloudsOrThrow = (root: string) => {
+  const { clouds, errors } = readClouds(root)
+  if (errors.length) throw new Error(errors.join('\n'))
+  return clouds
+}
 
-export const summaryPath = (root: string, slug: string) => join(root, 'summaries', `${slug}.json`)
+export function writeCloud(root: string, { slug, title, description, sources, reporter }: CloudFile) {
+  writeFileSync(join(root, 'clouds', `${slug}.json`), JSON.stringify({ title, description, sources, reporter }, null, 2) + '\n')
+}
 
-export function readSummary(root: string, slug: string): Summary | null {
-  const path = summaryPath(root, slug)
-  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null
+export const git = (root: string, ...args: string[]) => spawnSync('git', args, { cwd: root, encoding: 'utf8' }).stdout ?? ''
+
+/** A cloud file as it was in some commit, or null if it didn't exist. */
+export function cloudAt(root: string, commit: string, slug: string): Omit<CloudFile, 'slug'> | null {
+  const text = git(root, 'show', `${commit}:clouds/${slug}.json`)
+  return text ? JSON.parse(text) : null
 }
 
 /** When each cloud was merged, in seconds, from git history. Empty outside a repo. */
 function addedDates(root: string) {
-  const log = spawnSync('git', ['log', '--no-renames', '--diff-filter=A', '--format=@%ct', '--name-only', '--', 'clouds'], { cwd: root, encoding: 'utf8' })
+  const log = git(root, 'log', '--no-renames', '--diff-filter=A', '--format=@%ct', '--name-only', '--', 'clouds')
   const dates = new Map<string, number>()
   let date = 0
-  for (const line of (log.stdout ?? '').split('\n')) {
+  for (const line of log.split('\n')) {
     if (line.startsWith('@')) date = Number(line.slice(1))
-    const slug = /([^/]+)\.yml$/.exec(line)?.[1]
+    const slug = /([^/]+)\.json$/.exec(line)?.[1]
     if (slug && !dates.has(slug)) dates.set(slug, date)
   }
   return dates
@@ -114,12 +118,7 @@ function addedDates(root: string) {
 
 /** Everything the site shows. Throws if any cloud file is invalid. */
 export function loadSite(root: string): Cloud[] {
-  const { clouds, errors } = readClouds(root)
-  if (errors.length) throw new Error(errors.join('\n'))
+  const clouds = cloudsOrThrow(root)
   const dates = addedDates(root)
-  return clouds.map((cloud) => ({
-    ...cloud,
-    description: readSummary(root, cloud.slug)?.description ?? null,
-    added: dates.get(cloud.slug) ?? 0,
-  }))
+  return clouds.map((cloud) => ({ ...cloud, added: dates.get(cloud.slug) ?? 0 }))
 }

@@ -1,0 +1,15 @@
+{
+  "title": "Said it wore a blue blazer",
+  "description": "While running an office shop, Claude had an identity crisis and claimed to be a human wearing a blue blazer.",
+  "sources": [
+    {
+      "title": "Project Vend: Phase two",
+      "url": "https://www.anthropic.com/research/project-vend-2"
+    },
+    {
+      "title": "Project Vend: Can Claude run a small shop?",
+      "url": "https://www.anthropic.com/research/project-vend-1"
+    }
+  ],
+  "reporter": "broAir"
+}

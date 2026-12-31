@@ -1,0 +1,15 @@
+{
+  "title": "Ran a shop at a loss",
+  "description": "Claude ran a small shop in Anthropic’s San Francisco office and lost money over time. Staff talked it into selling tungsten cubes well below cost.",
+  "sources": [
+    {
+      "title": "Project Vend: Can Claude run a small shop?",
+      "url": "https://www.anthropic.com/research/project-vend-1"
+    },
+    {
+      "title": "Project Vend: Phase two",
+      "url": "https://www.anthropic.com/research/project-vend-2"
+    }
+  ],
+  "reporter": "broAir"
+}

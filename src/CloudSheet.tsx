@@ -58,6 +58,12 @@ export function CloudSheet({ cloud, tally, mine, onVote, onClose }: Props) {
           </a>
         </li>
       </ul>
+      {cloud.reporter && (
+        <a href={`https://github.com/${cloud.reporter}`} target="_blank" rel="noreferrer nofollow" className="mt-4 flex w-fit items-center gap-2 px-1 text-[13px] text-white/55 hover:text-white">
+          <img src={`https://github.com/${cloud.reporter}.png?size=48`} alt="" className="size-5 rounded-full bg-white/10" />
+          {cloud.reporter}
+        </a>
+      )}
     </Sheet>
   )
 }

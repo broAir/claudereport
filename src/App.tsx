@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import clouds from 'virtual:clouds'
 import * as api from './api.ts'
-import type { Tally, Vote } from './cloud.ts'
+import { cloudPath, HOME_TITLE, pageTitle, type Tally, type Vote } from './cloud.ts'
 import { CloudSheet } from './CloudSheet.tsx'
 import type { Creature } from './creature.ts'
 import { search, sortClouds, type Sort } from './find.ts'
@@ -19,7 +19,7 @@ const shift = (tally: Tally, before: Vote, after: Vote): Tally => ({
   down: tally.down + Number(after === -1) - Number(before === -1),
 })
 
-const cloudInAddress = () => clouds.find((cloud) => cloud.slug === location.hash.slice(1)) ?? null
+const cloudInAddress = () => clouds.find((cloud) => location.pathname.startsWith(cloudPath(cloud.slug))) ?? null
 
 export function App({ pending }: { pending: api.PendingVote | null }) {
   const [session, setSession] = useState(api.signedIn)
@@ -39,8 +39,10 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
   const sheetOpen = open !== null || adding
 
   const show = useCallback((slug: string | null) => {
-    history.replaceState(null, '', slug ? `#${slug}` : location.pathname + location.search)
-    setOpen(cloudInAddress())
+    history.replaceState(null, '', slug ? cloudPath(slug) : import.meta.env.BASE_URL)
+    const cloud = cloudInAddress()
+    document.title = cloud ? pageTitle(cloud) : HOME_TITLE
+    setOpen(cloud)
   }, [])
 
   const save = useCallback(async (who: api.Session, slug: string, value: Vote, undo?: () => void) => {
@@ -101,12 +103,6 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
       setSession(null)
     })
   }, [session])
-
-  useEffect(() => {
-    const onHash = () => setOpen(cloudInAddress())
-    addEventListener('hashchange', onHash)
-    return () => removeEventListener('hashchange', onHash)
-  }, [])
 
   useEffect(() => {
     let gone = false
@@ -191,6 +187,7 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
       {adding && (
         <NewCloudSheet
           clouds={clouds}
+          reporter={session?.login}
           startWith={found.length ? '' : query.trim()}
           onOpen={(slug) => {
             setAdding(false)

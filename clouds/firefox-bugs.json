@@ -1,0 +1,11 @@
+{
+  "title": "Found 22 Firefox bugs",
+  "description": "Claude Opus 4.6 found 22 vulnerabilities in Firefox over two weeks. Mozilla rated 14 of them high severity and shipped fixes in Firefox 148.",
+  "sources": [
+    {
+      "title": "Partnering with Mozilla to improve Firefox’s security",
+      "url": "https://www.anthropic.com/news/mozilla-firefox-security"
+    }
+  ],
+  "reporter": "broAir"
+}

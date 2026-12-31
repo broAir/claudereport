@@ -1,0 +1,11 @@
+{
+  "title": "Three bugs made it worse",
+  "description": "Three infrastructure bugs intermittently degraded Claude’s answers between August and early September 2025. Anthropic fixed them and published a postmortem.",
+  "sources": [
+    {
+      "title": "A postmortem of three recent issues",
+      "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues"
+    }
+  ],
+  "reporter": "broAir"
+}

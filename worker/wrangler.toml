@@ -9,7 +9,7 @@ SITE_URL = "https://broair.github.io/claudereport/"
 [[d1_databases]]
 binding = "DB"
 database_name = "claudereport"
-database_id = "00000000-0000-0000-0000-000000000000" # from `npx wrangler d1 create claudereport`
+database_id = "69c10a39-051a-47f6-b899-819309b569dc"
 migrations_dir = "migrations"
 
 # Secrets, set with `npx wrangler secret put <NAME> --config worker/wrangler.toml`:

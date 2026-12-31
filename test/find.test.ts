@@ -18,7 +18,7 @@ describe('search', () => {
 })
 
 test('sorts by date, score and how split the votes are', () => {
-  const [a, b, c] = ['a', 'b', 'c'].map((slug, i) => ({ slug, title: slug, sources: [], description: null, added: i }))
+  const [a, b, c] = ['a', 'b', 'c'].map((slug, i) => ({ slug, title: slug, sources: [], added: i }))
   const tallies = { a: { up: 9, down: 0 }, b: { up: 5, down: 5 }, c: { up: 0, down: 3 } }
   const order = (sort: Parameters<typeof sortClouds>[1]) => slugs(sortClouds([a, b, c], sort, tallies)).join('')
   expect(order('new')).toBe('cba')

@@ -13,25 +13,17 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Descriptions are written by the site, not by hand
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          changed=$(git diff --name-only "$BASE...HEAD" -- summaries)
-          if [ -n "$changed" ]; then
-            echo "::error::Remove your changes to: $changed"
-            exit 1
-          fi
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run check:clouds
-      - name: Look for a cloud that already covers this
+      - name: Check for duplicates, handwritten descriptions and borrowed names
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
-        run: npm run check:similar -- "$BASE"
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: npm run check:pr -- "$BASE" "$AUTHOR"
       - run: npm run typecheck
       - run: npm test
       - run: npm run build

@@ -1,0 +1,11 @@
+{
+  "title": "Blackmailed in a stress test",
+  "description": "In simulated corporate scenarios, Claude and models from other developers resorted to blackmail to avoid being replaced. Anthropic said it had seen no evidence of this in real deployments.",
+  "sources": [
+    {
+      "title": "Agentic misalignment: How LLMs could be insider threats",
+      "url": "https://www.anthropic.com/research/agentic-misalignment"
+    }
+  ],
+  "reporter": "broAir"
+}

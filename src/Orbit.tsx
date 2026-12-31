@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type RefObject } from 'react'
-import type { Cloud, Tally } from './cloud.ts'
+import { cloudPath, type Cloud, type Tally } from './cloud.ts'
 import { lap, layoutFor, nextHidden, place, slotsFor } from './orbit.ts'
 
 const SPEED = 0.07 // radians a second
@@ -42,7 +42,7 @@ export function Orbit({ clouds, tallies, paused, onOpen, canvas }: Props) {
   const slots = useMemo(() => slotsFor(layout, clouds.length), [layout, clouds.length])
   const [shown, setShown] = useState<number[]>([])
 
-  const bubbles = useRef<(HTMLButtonElement | null)[]>([])
+  const bubbles = useRef<(HTMLAnchorElement | null)[]>([])
   const motion = useRef({ turn: 0, speed: 0, push: 0, goal: null as number | null, hover: false })
   const deck = useRef({ shown: [] as number[], newest: 0, laps: [] as number[] })
   const isPaused = useRef(paused)
@@ -149,11 +149,17 @@ export function Orbit({ clouds, tallies, paused, onOpen, canvas }: Props) {
       {slots.map((_, i) => {
         const cloud = clouds[shown[i]]
         return cloud && (
-          <button
+          <a
             key={i}
-            type="button"
+            href={cloudPath(cloud.slug)}
+            draggable={false}
             ref={(el) => void (bubbles.current[i] = el)}
-            onClick={() => onOpen(cloud.slug)}
+            onClick={(e) => {
+              // Leave "open in new tab" and friends to the browser.
+              if (e.metaKey || e.ctrlKey || e.shiftKey) return
+              e.preventDefault()
+              onOpen(cloud.slug)
+            }}
             onPointerEnter={(e) => e.pointerType === 'mouse' && (motion.current.hover = true)}
             onPointerLeave={() => (motion.current.hover = false)}
             onFocus={(e) => {
@@ -166,7 +172,7 @@ export function Orbit({ clouds, tallies, paused, onOpen, canvas }: Props) {
           >
             {cloud.title}
             {tallies && <Count tally={tallies[cloud.slug] ?? { up: 0, down: 0 }} />}
-          </button>
+          </a>
         )
       })}
     </main>
