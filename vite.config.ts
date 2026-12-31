@@ -1,5 +1,7 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import { loadSite } from './scripts/clouds.ts'
 import { cloudPage, homePage, sitemap } from './scripts/pages.ts'
@@ -33,6 +35,8 @@ function clouds(): Plugin {
         }
         this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(SITE_URL, site) })
         this.emitFile({ type: 'asset', fileName: 'clouds.json', source: slugs })
+        // How to add a report, at the address agents look for.
+        this.emitFile({ type: 'asset', fileName: 'llms.txt', source: readFileSync(join(import.meta.dirname, 'AGENTS.md'), 'utf8') })
       },
     },
     configureServer(server) {

@@ -1,7 +1,6 @@
 # Tasks
 
 ## Now
-- [ ] Create the GitHub OAuth app and switch voting on
 - [ ] Add the Copilot token
 
 ## Next
@@ -11,6 +10,8 @@
 - [ ] Protect main: require the Check workflow
 
 ## Done
+- [x] Voting and GitHub sign-in switched on
+- [x] Instructions for any agent (AGENTS.md, llms.txt)
 - [x] One JSON file per report, reporter filled in after merge
 - [x] A page per report, SEO and share tags, sitemap, favicon
 - [x] Vote database and service on Cloudflare
