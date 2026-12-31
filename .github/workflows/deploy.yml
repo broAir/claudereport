@@ -57,25 +57,36 @@ jobs:
     needs: describe
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ needs.describe.outputs.commit }}
+          persist-credentials: false
           fetch-depth: 0 # "Newest" reads each cloud's date from history
       - uses: actions/download-artifact@v8
         with:
           name: clouds
           path: clouds
       - name: Keep the new descriptions and reporters
+        env:
+          # main only takes pull requests; this deploy key is the one exception, and only this step sees it.
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git add clouds
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Describe clouds"
+          # A push with a key would start another deploy, so the commit says to skip it.
+          git commit -m "Describe clouds [skip ci]"
           git pull --rebase origin main
-          git push origin HEAD:main
+          ssh=$(mktemp -d)
+          trap 'rm -rf "$ssh"' EXIT
+          (umask 077 && printf '%s\n' "$DEPLOY_KEY" > "$ssh/key")
+          gh api meta --jq '.ssh_keys[] | "github.com " + .' > "$ssh/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $ssh/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$ssh/known_hosts"
+          git push "git@github.com:$GITHUB_REPOSITORY.git" HEAD:main
       - uses: actions/setup-node@v7
         with:
           node-version: 24

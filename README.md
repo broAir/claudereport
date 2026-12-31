@@ -46,7 +46,9 @@ A pull request fails if its title nearly copies an existing cloud, and gets a wa
 
 **2. Copilot.** Create a fine-grained token with the "Copilot Requests" permission and save it as the Actions secret `COPILOT_GITHUB_TOKEN`. A repo owned by an organization with Copilot CLI turned on needs no token.
 
-**3. Vote API.**
+**3. Protected main.** `main` only takes pull requests that pass Check, and other people's need the owner's approval (Settings → Rules). The Deploy workflow saves descriptions past those rules with a deploy key that has write access; its private half is the Actions secret `DEPLOY_KEY`.
+
+**4. Vote API.**
 
 ```bash
 npx wrangler d1 create claudereport   # put the id in worker/wrangler.toml
@@ -64,7 +66,7 @@ npx wrangler secret put SESSION_SECRET --config worker/wrangler.toml   # openssl
 
 Set `SITE_URL` in `worker/wrangler.toml` to the Pages address. In the repo, add the Actions variable `API_URL` with the API address and run Deploy again. Without `API_URL` the site works and voting is hidden.
 
-**4. Search engines.** Add the site to [Google Search Console](https://search.google.com/search-console) and submit `sitemap.xml`.
+**5. Search engines.** Add the site to [Google Search Console](https://search.google.com/search-console) and submit `sitemap.xml`.
 
 ## Run it locally
 

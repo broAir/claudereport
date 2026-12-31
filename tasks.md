@@ -5,9 +5,9 @@
 
 ## Next
 - [ ] New share image, the current one shows removed reports
-- [ ] Protect main: require the Check workflow
 
 ## Done
+- [x] Protect main: pull requests, passing Check, owner approval
 - [x] New and hot pills on bubbles and cards
 - [x] Descriptions follow Hacker News posts to the linked story
 - [x] A page per tag for search engines, in the sitemap
