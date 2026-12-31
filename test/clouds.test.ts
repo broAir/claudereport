@@ -62,10 +62,12 @@ describe('descriptions', () => {
   })
 
   test('keeps a plain reply and drops anything odd', () => {
-    expect(cleanReply('"Claude wrote a compiler in Rust."\n')).toBe('Claude wrote a compiler in Rust.')
-    expect(cleanReply('Read more about it at https://example.com now')).toBeNull()
-    expect(cleanReply('x'.repeat(281))).toBeNull()
-    expect(cleanReply('no')).toBeNull()
+    expect(cleanReply('DESCRIPTION: "Claude wrote a compiler in Rust."\n')).toBe('Claude wrote a compiler in Rust.')
+    expect(cleanReply('DESCRIPTION: Read more about it at https://example.com now')).toBeNull()
+    expect(cleanReply(`DESCRIPTION: ${'x'.repeat(281)}`)).toBeNull()
+    expect(cleanReply('DESCRIPTION: no')).toBeNull()
+    expect(cleanReply('NONE')).toBeNull()
+    expect(cleanReply("I don't see any piped source material. Please provide the text.")).toBeNull()
   })
 
 })
@@ -91,7 +93,9 @@ describe('after a merge and on a pull request', () => {
 
   function summarize(dir: string, copilot: string) {
     const bin = mkdtempSync(join(tmpdir(), 'bin-'))
-    writeFileSync(join(bin, 'copilot'), `#!/bin/sh\n${copilot}\n`)
+    // Like the real one, it never sees piped text when -p is used.
+    const ignoresPipe = 'case " $* " in *" -p "*) exec </dev/null;; esac'
+    writeFileSync(join(bin, 'copilot'), `#!/bin/sh\n${ignoresPipe}\n${copilot}\n`)
     chmodSync(join(bin, 'copilot'), 0o755)
     return spawnSync(process.execPath, [join(root, 'scripts/summarize.ts')], {
       cwd: dir,
@@ -104,7 +108,7 @@ describe('after a merge and on a pull request', () => {
     const { dir, commit } = repo()
     writeCloud(dir, fresh)
     commit()
-    const out = summarize(dir, 'cat > "$SEEN"; echo "Claude did a fresh new thing."')
+    const out = summarize(dir, 'cat > "$SEEN"; echo "DESCRIPTION: Claude did a fresh new thing."')
     expect(out).toContain('1 of 2 clouds')
     expect(out).toContain('NOTE: The note text')
     expect(read(dir, 'fresh')).toEqual({ ...fresh, description: 'Claude did a fresh new thing.' })
@@ -115,10 +119,18 @@ describe('after a merge and on a pull request', () => {
     const { dir, commit } = repo()
     writeCloud(dir, { ...old, sources: [source, fresh.sources[0]] })
     commit()
-    expect(summarize(dir, 'echo "Claude found even more bugs."')).toContain('1 of 1 clouds')
+    expect(summarize(dir, 'echo "DESCRIPTION: Claude found even more bugs."')).toContain('1 of 1 clouds')
     commit()
-    expect(summarize(dir, 'echo "Should not be asked again."')).toContain('0 of 1 clouds')
+    expect(summarize(dir, 'echo "DESCRIPTION: Should not be asked again."')).toContain('0 of 1 clouds')
     expect(read(dir, 'old')!.description).toBe('Claude found even more bugs.')
+  })
+
+  test('a reply that is not a description is never published', () => {
+    const { dir, commit } = repo()
+    writeCloud(dir, fresh)
+    commit()
+    expect(summarize(dir, 'echo "Please provide the text you want me to summarize."')).toContain('no usable description')
+    expect(read(dir, 'fresh')).toEqual(fresh)
   })
 
   test('a Copilot failure warns and lets the site deploy', () => {
