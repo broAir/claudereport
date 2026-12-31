@@ -1,6 +1,5 @@
 {
   "title": "Claude leaks chat titles to Sift",
-  "description": "A view beacon received plaintext private conversation titles from Claude, including personal health queries, through Sift.",
   "tags": [
     "leak"
   ],
