@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { host, type Cloud, type Tally, type Vote } from './cloud.ts'
 import { CloudLink } from './CloudLink.tsx'
+import type { Badge } from './find.ts'
+import { Pill } from './Pill.tsx'
 import { CardVote } from './VoteButton.tsx'
 
 type Props = {
   clouds: Cloud[]
+  marked: Record<string, Badge>
   tallies: Record<string, Tally> | null
   mine: Record<string, Vote>
   onVote: (slug: string, value: 1 | -1) => void
@@ -12,7 +15,7 @@ type Props = {
 }
 
 /** Every cloud as a card, one below the other, scrolling over the creature between the header and the toolbar. */
-export function List({ clouds, tallies, mine, onVote, onOpen }: Props) {
+export function List({ clouds, marked, tallies, mine, onVote, onOpen }: Props) {
   const scroller = useRef<HTMLDivElement>(null)
   // A new search or order starts again from the top.
   useEffect(() => {
@@ -31,6 +34,7 @@ export function List({ clouds, tallies, mine, onVote, onOpen }: Props) {
                 <CloudLink slug={slug} onOpen={onOpen} className="outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:outline-2 focus-visible:after:outline-white">
                   {title}
                 </CloudLink>
+                {marked[slug] && <Pill badge={marked[slug]} className="ml-2 inline-block align-[2px]" />}
               </h2>
               {description && <p className="mt-2 text-[15px] leading-relaxed text-white/75">{description}</p>}
               <div className="mt-4 flex items-center justify-between gap-3 text-[13px] text-white/60">

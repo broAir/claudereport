@@ -46,6 +46,22 @@ export function sortClouds(clouds: Cloud[], sort: Sort, tallies: Record<string, 
   return clouds.toSorted((a, b) => score(b) - score(a) || b.added - a.added)
 }
 
+export type Badge = 'new' | 'hot'
+const NEW_FOR = 7 * 86_400 // seconds
+const BADGES_MAX = 3
+
+/** Marks the most voted clouds as hot, then the latest of the others as new: a quarter of all clouds each, 3 at most. */
+export function badges(clouds: Cloud[], tallies: Record<string, Tally>, now = Date.now() / 1000) {
+  const max = Math.min(BADGES_MAX, Math.ceil(clouds.length / 4))
+  const votes = ({ slug }: Cloud) => (tallies[slug] ? tallies[slug].up + tallies[slug].down : 0)
+  const marked: Record<string, Badge> = {}
+  const hot = clouds.filter((cloud) => votes(cloud) > 0).sort((a, b) => votes(b) - votes(a) || b.added - a.added)
+  for (const { slug } of hot.slice(0, max)) marked[slug] = 'hot'
+  const fresh = sortClouds(clouds, 'new', {}).filter(({ slug, added }) => !marked[slug] && now - added < NEW_FOR)
+  for (const { slug } of fresh.slice(0, max)) marked[slug] = 'new'
+  return marked
+}
+
 /** The same page, whatever the www, tracking tags, anchor or final slash. */
 export function samePage(url: string) {
   try {

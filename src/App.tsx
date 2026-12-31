@@ -4,7 +4,7 @@ import * as api from './api.ts'
 import { cloudPath, HOME_TITLE, pageTitle, tagPath, type Cloud, type Tally, type Vote } from './cloud.ts'
 import { CloudSheet } from './CloudSheet.tsx'
 import type { Creature } from './creature.ts'
-import { search, sortClouds, type Sort } from './find.ts'
+import { badges, search, sortClouds, type Sort } from './find.ts'
 import { GitHub } from './icons.tsx'
 import { List } from './List.tsx'
 import { NewCloudSheet } from './NewCloudSheet.tsx'
@@ -38,6 +38,7 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
   const [ordered, setOrdered] = useState(() => sortClouds(clouds, 'new', {}))
   const [query, setQuery] = useState(() => tagQuery(tagInAddress()))
   const found = useMemo(() => search(ordered, query), [ordered, query])
+  const marked = useMemo(() => badges(clouds, tallies ?? {}), [tallies])
   // Remembered, so signing in or coming back keeps it. A tag's page is always a list.
   const [view, setView] = useState<View>(() => (tagInAddress() || localStorage.getItem(VIEW) === 'list' ? 'list' : 'orbit'))
   // A tag is searched for as #tag, so the search box shows it and clears it.
@@ -167,8 +168,8 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
   return (
     <>
       <Stars />
-      <Orbit clouds={view === 'list' ? NO_CLOUDS : found} tallies={tallies} paused={sheetOpen || query !== ''} onOpen={show} canvas={canvas} />
-      {view === 'list' && <List clouds={found} tallies={tallies} mine={mine} onVote={vote} onOpen={show} />}
+      <Orbit clouds={view === 'list' ? NO_CLOUDS : found} marked={marked} tallies={tallies} paused={sheetOpen || query !== ''} onOpen={show} canvas={canvas} />
+      {view === 'list' && <List clouds={found} marked={marked} tallies={tallies} mine={mine} onVote={vote} onOpen={show} />}
 
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4 md:p-6 [&>button]:pointer-events-auto">
         <h1 className="text-lg font-semibold tracking-tight">claudereport</h1>

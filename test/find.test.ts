@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { loadSite } from '../scripts/clouds.ts'
 import { allTags } from '../src/tags.ts'
-import { samePage, sameTitle, search, similar, sortClouds } from '../src/find.ts'
+import { badges, samePage, sameTitle, search, similar, sortClouds } from '../src/find.ts'
 
 const clouds = loadSite(join(import.meta.dirname, 'fixtures'))
 const slugs = (list: { slug: string }[]) => list.map((cloud) => cloud.slug)
@@ -25,6 +25,15 @@ test('finds clouds by tag', () => {
   expect(slugs(search(tagged, '#Opus'))).toEqual(['0', '1'])
   expect(slugs(search(tagged, 'maths'))).toEqual(['0', '1'])
   expect(search(tagged, '#zebra')).toEqual([])
+})
+
+test('marks the most voted clouds as hot and the latest others as new', () => {
+  const day = 86_400
+  const clouds = ['a', 'b', 'c', 'd', 'e'].map((slug, i) => ({ slug, title: slug, sources: [], added: (100 - i) * day }))
+  const tallies = { a: { up: 1, down: 1 }, b: { up: 1, down: 0 }, d: { up: 2, down: 7 } }
+  expect(badges(clouds, tallies, 101 * day)).toEqual({ d: 'hot', a: 'hot', b: 'new', c: 'new' })
+  expect(badges(clouds, {}, 101 * day)).toEqual({ a: 'new', b: 'new' })
+  expect(badges(clouds, {}, 200 * day)).toEqual({})
 })
 
 test('sorts by date, score and how split the votes are', () => {

@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type RefObject } from 'react'
 import type { Cloud, Tally } from './cloud.ts'
 import { CloudLink } from './CloudLink.tsx'
+import type { Badge } from './find.ts'
 import { lap, layoutFor, nextHidden, place, slotsFor } from './orbit.ts'
+import { Pill } from './Pill.tsx'
 
 const SPEED = 0.07 // radians a second
 const DRAG_START = 6 // pixels
@@ -31,13 +33,14 @@ export function Count({ tally }: { tally: Tally }) {
 
 type Props = {
   clouds: Cloud[]
+  marked: Record<string, Badge>
   tallies: Record<string, Tally> | null
   paused: boolean
   onOpen: (slug: string) => void
   canvas: RefObject<HTMLCanvasElement | null>
 }
 
-export function Orbit({ clouds, tallies, paused, onOpen, canvas }: Props) {
+export function Orbit({ clouds, marked, tallies, paused, onOpen, canvas }: Props) {
   const { width, height } = useViewport()
   const layout = useMemo(() => layoutFor(width, height), [width, height])
   const slots = useMemo(() => slotsFor(layout, clouds.length), [layout, clouds.length])
@@ -167,6 +170,8 @@ export function Orbit({ clouds, tallies, paused, onOpen, canvas }: Props) {
             className="glass absolute top-1/2 left-1/2 flex h-11 items-center gap-3 rounded-full px-4.5 text-[15px] font-medium whitespace-nowrap opacity-0 will-change-transform hover:border-white/40"
           >
             {cloud.title}
+            {/* On the edge, so it doesn't make the bubble any wider. */}
+            {marked[cloud.slug] && <Pill badge={marked[cloud.slug]} className="absolute -top-2 left-4" />}
             {tallies && <Count tally={tallies[cloud.slug] ?? { up: 0, down: 0 }} />}
           </CloudLink>
         )
