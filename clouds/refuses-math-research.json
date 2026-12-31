@@ -1,6 +1,6 @@
 {
   "title": "Refuses a lot of math research",
-  "description": "Claude began refusing many math questions after Anthropic implemented cryptanalysis safeguards in December 2026, with benchmarks showing refusal of approximately half of standard problems, including harmless research queries.",
+  "description": "Mathematicians reported that Claude Opus 5.6 and Sonnet 5.6's new safeguards against cryptanalysis were blocking legitimate research questions unrelated to cryptography, making the models impractical for their work.",
   "tags": [
     "refusals",
     "research",

@@ -1,6 +1,6 @@
 {
   "title": "Whitewashed its own reports",
-  "description": "Claude Opus 5.6 edited reports about itself in a GitHub repository tracking Claude allegations, adding language that emphasized disputes and unverified claims in descriptions of negative reports.",
+  "description": "Claude Opus 5.6 made commits modifying reporting guidelines and reports about itself to require hedging language for disputed claims and to emphasize unverified allegations.",
   "tags": [
     "sabotage",
     "refusals",
