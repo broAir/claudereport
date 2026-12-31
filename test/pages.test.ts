@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
-import { cloudPage, homePage, sitemap, tagPage } from '../scripts/pages.ts'
+import { aboutPage, cloudPage, homePage, sitemap, tagPage } from '../scripts/pages.ts'
+import { ABOUT, ABOUT_DESCRIPTION, HOME_DESCRIPTION } from '../src/about.ts'
 import type { Cloud } from '../src/cloud.ts'
 
 const template = readFileSync(join(import.meta.dirname, '../index.html'), 'utf8')
@@ -48,6 +49,21 @@ test('tag pages are linked from reports, the home page and the sitemap', () => {
     expect(html).toContain('href="/claudereport/tags/opus-5.6/"')
   }
   expect(sitemap(site, [cloud])).toContain('<loc>https://site.test/claudereport/tags/opus-5.6/</loc><lastmod>2026-01-01</lastmod>')
+})
+
+test('the about page is linked, and its link to a report leads to one that exists', () => {
+  const html = aboutPage(template, site, [cloud])
+  expect(html).toContain('<link rel="canonical" href="https://site.test/claudereport/about/" />')
+  expect(html).toContain('<h1>About claudereport</h1>')
+  expect(homePage(template, site, [cloud])).toContain('href="/claudereport/about/"')
+  expect(sitemap(site, [cloud])).toContain('<loc>https://site.test/claudereport/about/</loc>')
+  for (const { link } of ABOUT) {
+    if (link && 'cloud' in link) expect(existsSync(join(import.meta.dirname, `../clouds/${link.cloud}.json`))).toBe(true)
+  }
+})
+
+test('descriptions fit in a search result', () => {
+  for (const text of [HOME_DESCRIPTION, ABOUT_DESCRIPTION]) expect(text.length).toBeLessThanOrEqual(160)
 })
 
 test('the home page and sitemap link every cloud', () => {

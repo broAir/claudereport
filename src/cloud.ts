@@ -9,7 +9,7 @@ export type Cloud = { slug: string; title: string; description?: string; tags?: 
 export type Tally = { up: number; down: number }
 export type Vote = 1 | -1 | 0
 
-const REPO_URL = `https://github.com/${import.meta.env?.VITE_REPO || 'broAir/claudereport'}`
+export const REPO_URL = `https://github.com/${import.meta.env?.VITE_REPO || 'broAir/claudereport'}`
 
 export function slugify(title: string, taken: string[]) {
   const words = title.normalize('NFKD').toLowerCase().replace(/['’\u0300-\u036f]/g, '')
@@ -28,6 +28,8 @@ export function newCloudUrl(title: string, tags: string[], source: Source, taken
 
 /** Every cloud has its own page, so it can be linked, shared and found. */
 export const cloudPath = (slug: string) => `${import.meta.env.BASE_URL}clouds/${slug}/`
+
+export const aboutPath = `${import.meta.env?.BASE_URL}about/`
 
 export const tagPath = (tag: string) => `${import.meta.env.BASE_URL}tags/${tagSlug(tag)}/`
 

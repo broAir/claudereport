@@ -23,7 +23,7 @@ export function List({ clouds, marked, tallies, mine, onVote, onOpen }: Props) {
   }, [clouds])
 
   return (
-    <div ref={scroller} className="fade-ends absolute inset-x-0 top-18 bottom-20 overflow-y-auto overscroll-contain px-3 py-6 md:top-20 md:bottom-22">
+    <div ref={scroller} className="fade-ends absolute inset-x-0 top-18 bottom-26 overflow-y-auto overscroll-contain px-3 py-6 md:top-20 lg:bottom-22">
       <ul aria-label="Clouds" className="mx-auto grid max-w-[45rem] grid-cols-1 gap-3">
         {clouds.map(({ slug, title, description, sources }) => {
           const { up, down } = tallies?.[slug] ?? { up: 0, down: 0 }

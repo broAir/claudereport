@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import clouds from 'virtual:clouds'
+import { About } from './About.tsx'
+import { ABOUT_TITLE } from './about.ts'
 import * as api from './api.ts'
-import { cloudPath, HOME_TITLE, pageTitle, tagPath, type Cloud, type Tally, type Vote } from './cloud.ts'
+import { aboutPath, cloudPath, HOME_TITLE, pageTitle, tagPath, type Cloud, type Tally, type Vote } from './cloud.ts'
 import { CloudSheet } from './CloudSheet.tsx'
 import type { Creature } from './creature.ts'
 import { badges, search, sortClouds, type Sort } from './find.ts'
+import { Footer } from './Footer.tsx'
 import { GitHub } from './icons.tsx'
 import { List } from './List.tsx'
 import { NewCloudSheet } from './NewCloudSheet.tsx'
@@ -34,6 +37,7 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
   const [mine, setMine] = useState<Record<string, Vote>>({})
   const [open, setOpen] = useState(cloudInAddress)
   const [adding, setAdding] = useState(false)
+  const [about, setAbout] = useState(() => location.pathname.startsWith(aboutPath))
   const [sort, setSort] = useState<Sort>('new')
   const [ordered, setOrdered] = useState(() => sortClouds(clouds, 'new', {}))
   const [query, setQuery] = useState(() => tagQuery(tagInAddress()))
@@ -59,12 +63,14 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
   useEffect(() => {
     const [path, title] = open
       ? [cloudPath(open.slug), pageTitle(open)]
-      : tag && TAGS.includes(tag)
-        ? [tagPath(tag), tagTitle(tag)]
-        : [import.meta.env.BASE_URL, HOME_TITLE]
+      : about
+        ? [aboutPath, ABOUT_TITLE]
+        : tag && TAGS.includes(tag)
+          ? [tagPath(tag), tagTitle(tag)]
+          : [import.meta.env.BASE_URL, HOME_TITLE]
     if (location.pathname !== path) history.replaceState(null, '', path)
     document.title = title
-  }, [open, tag])
+  }, [open, about, tag])
 
   const save = useCallback(async (who: api.Session, slug: string, value: Vote, undo?: () => void) => {
     if (saving.current) return
@@ -91,6 +97,7 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
 
   // Ordered once per choice, so clouds don't jump around while people vote.
   const chooseSort = (next: Sort) => {
+    setAbout(false)
     setSort(next)
     setOrdered(sortClouds(clouds, next, tallies ?? {}))
   }
@@ -168,8 +175,9 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
   return (
     <>
       <Stars />
-      <Orbit clouds={view === 'list' ? NO_CLOUDS : found} marked={marked} tallies={tallies} paused={sheetOpen || query !== ''} onOpen={show} canvas={canvas} />
-      {view === 'list' && <List clouds={found} marked={marked} tallies={tallies} mine={mine} onVote={vote} onOpen={show} />}
+      <Orbit clouds={about || view === 'list' ? NO_CLOUDS : found} marked={marked} tallies={tallies} paused={sheetOpen || query !== ''} onOpen={show} canvas={canvas} />
+      {about && <About onOpen={show} onClose={() => setAbout(false)} />}
+      {view === 'list' && !about && <List clouds={found} marked={marked} tallies={tallies} mine={mine} onVote={vote} onOpen={show} />}
 
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4 md:p-6 [&>button]:pointer-events-auto">
         <h1 className="text-lg font-semibold tracking-tight">claudereport</h1>
@@ -189,17 +197,22 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
       <Toolbar
         view={view}
         onView={(next) => {
+          setAbout(false)
           localStorage.setItem(VIEW, next)
           setView(next)
         }}
         query={query}
-        onQuery={setQuery}
-        nothingFound={found.length === 0}
+        onQuery={(next) => {
+          setAbout(false)
+          setQuery(next)
+        }}
+        nothingFound={found.length === 0 && !about}
         sort={sort}
         canRank={tallies !== null}
         onSort={chooseSort}
         onNew={() => setAdding(true)}
       />
+      <Footer onAbout={() => setAbout(true)} />
 
       {open && (
         <CloudSheet
@@ -210,6 +223,7 @@ export function App({ pending }: { pending: api.PendingVote | null }) {
           onVote={(value) => vote(open.slug, value)}
           onTag={(next) => {
             show(null)
+            setAbout(false)
             chooseTag(next)
           }}
           onClose={() => show(null)}

@@ -22,7 +22,7 @@ export function Toolbar({ view, onView, query, onQuery, nothingFound, sort, canR
   const sorts = (Object.keys(SORTS) as Sort[]).filter((key) => canRank || key === 'new' || key === 'old')
   const other = view === 'list' ? { view: 'orbit', label: 'Cloud view', icon: <Bubbles /> } as const : { view: 'list', label: 'List view', icon: <Cards /> } as const
   return (
-    <div className="absolute inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] mx-auto flex w-fit max-w-full flex-col items-center px-3 gap-3">
+    <div className="absolute inset-x-0 bottom-[calc(max(0.5rem,env(safe-area-inset-bottom))+2.25rem)] lg:bottom-5 mx-auto flex w-fit max-w-full flex-col items-center px-3 gap-3">
       <p role="status" className="text-[15px] text-white/75">{nothingFound && 'No clouds found'}</p>
       <div className="flex max-w-full items-center gap-1.5">
         <button type="button" title={other.label} aria-label={other.label} onClick={() => onView(other.view)} className={`${quiet} w-11 shrink-0 justify-center`}>

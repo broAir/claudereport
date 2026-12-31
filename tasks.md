@@ -7,6 +7,7 @@
 - [ ] New share image, the current one shows removed reports
 
 ## Done
+- [x] About page, footer links, new meta description
 - [x] Protect main: pull requests, passing Check, owner approval
 - [x] New and hot pills on bubbles and cards
 - [x] Descriptions follow Hacker News posts to the linked story

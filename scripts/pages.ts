@@ -1,8 +1,6 @@
+import { ABOUT, ABOUT_DESCRIPTION, ABOUT_TITLE, HOME_DESCRIPTION } from '../src/about.ts'
 import { HOME_TITLE, pageTitle, type Cloud } from '../src/cloud.ts'
 import { allTags, tagName, tagSlug, tagTitle } from '../src/tags.ts'
-
-const HOME_DESCRIPTION =
-  'Claude sabotaging? Claude refusing? Got banned? Add it to the board. Sourced user reports on Claude—voted on, stored in Git forever, and indexable.'
 
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -44,7 +42,7 @@ const itemList = (site: string, clouds: Cloud[]) => ({
 
 /** Every report and tag as a plain link, for search engines and screen readers. */
 const allLinks = (site: string, clouds: Cloud[]) =>
-  `<nav class="sr-only" aria-label="All reports"><ul>${clouds
+  `<nav class="sr-only" aria-label="All reports"><ul><li><a tabindex="-1" href="${new URL(site).pathname}about/">About claudereport</a></li>${clouds
     .map((cloud) => `<li><a tabindex="-1" href="${cloudUrl(new URL(site).pathname, cloud.slug)}">${escape(cloud.title)}</a></li>`)
     .join('')}</ul></nav><nav class="sr-only" aria-label="All tags"><ul>${allTags(clouds)
     .map((tag) => `<li><a tabindex="-1" href="${tagUrl(new URL(site).pathname, tag)}">${escape(tag)}</a></li>`)
@@ -67,6 +65,23 @@ export const homePage = (template: string, site: string, clouds: Cloud[]) =>
     `<article class="static"><h1>claudereport</h1><p>${escape(HOME_DESCRIPTION)}</p></article>`,
     allLinks(site, clouds),
   )
+
+export function aboutPage(template: string, site: string, clouds: Cloud[]) {
+  const url = `${site}about/`
+  const [first, ...rest] = ABOUT.map(({ heading, text, link }) => {
+    const href = link && ('cloud' in link ? cloudUrl(new URL(site).pathname, link.cloud) : link.url)
+    return { heading: escape(heading), body: `<p>${escape(text)}</p>${link ? `<p><a href="${href}">${escape(link.label)}</a></p>` : ''}` }
+  })
+  return fill(
+    template,
+    [
+      ...head(site, { title: ABOUT_TITLE, description: ABOUT_DESCRIPTION, url, type: 'website' }),
+      jsonLd({ '@type': 'AboutPage', name: ABOUT_TITLE, url, description: ABOUT_DESCRIPTION }),
+    ],
+    `<article class="static"><h1>${first.heading}</h1>${first.body}${rest.map(({ heading, body }) => `<h2>${heading}</h2>${body}`).join('')}</article>`,
+    allLinks(site, clouds),
+  )
+}
 
 export function cloudPage(template: string, site: string, clouds: Cloud[], cloud: Cloud) {
   const url = cloudUrl(site, cloud.slug)
@@ -120,6 +135,7 @@ export const sitemap = (site: string, clouds: Cloud[]) =>
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     `<url><loc>${site}</loc></url>`,
+    `<url><loc>${site}about/</loc></url>`,
     ...clouds.map(({ slug, added }) => entry(cloudUrl(site, slug), added)),
     ...allTags(clouds).map((tag) => entry(tagUrl(site, tag), withTag(clouds, tag)[0].added)),
     '</urlset>',
