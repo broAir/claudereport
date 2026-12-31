@@ -20,11 +20,17 @@ jobs:
       contents: read
       copilot-requests: write
       pull-requests: read
+    outputs:
+      commit: ${{ steps.start.outputs.commit }}
     steps:
       - uses: actions/checkout@v7
         with:
+          # A queued run starts from what the run before it left, not from the commit that queued it.
+          ref: main
           persist-credentials: false
           fetch-depth: 0 # history says who added a cloud and when it last changed
+      - id: start
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -55,6 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.describe.outputs.commit }}
           fetch-depth: 0 # "Newest" reads each cloud's date from history
       - uses: actions/download-artifact@v8
         with:

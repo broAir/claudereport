@@ -1,7 +1,6 @@
 # Tasks
 
 ## Now
-- [ ] Review and merge the three scouted reports
 - [ ] Verify the site in Google Search Console and submit sitemap.xml
 
 ## Next
@@ -9,6 +8,7 @@
 - [ ] Protect main: require the Check workflow
 
 ## Done
+- [x] First scouted reports live: biology, math, Amazon
 - [x] Removed the 13 starter reports
 - [x] Scouting instructions for agents (scout/AGENTS.md)
 - [x] Copilot descriptions working, checked on the first merged report
