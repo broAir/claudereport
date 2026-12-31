@@ -1,5 +1,6 @@
 {
   "title": "Accused of taking research ideas",
+  "description": "In December 2026, several researchers accused Anthropic of copying their unpublished research in Claude, while Anthropic disputed some claims and acknowledged restricting certain researchers' access to the model.",
   "sources": [
     {
       "title": "Anthropic is accused of copying research and banning the people behind it",
@@ -11,5 +12,6 @@
       "url": "https://news.ycombinator.com/item?id=51086611",
       "note": "Discussion of the viral post behind the claims. Many commenters are angry, and others ask for evidence."
     }
-  ]
+  ],
+  "reporter": "broAir"
 }
