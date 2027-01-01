@@ -1,0 +1,15 @@
+{
+  "title": "Opus 5.5 blocks licensed code",
+  "tags": [
+    "refusals",
+    "licensing",
+    "opus 5.5"
+  ],
+  "sources": [
+    {
+      "title": "Tell HN: Opus 5.5 is aggressively checking licenses",
+      "url": "https://news.ycombinator.com/item?id=51139671",
+      "note": "Opus 5.5 aggressively refuses to work with code containing license restrictions, preventing use of legitimate libraries like minimax h3 based on stated geographical restrictions."
+    }
+  ]
+}
