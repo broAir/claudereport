@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   classifyAlgorithmic,
+  cleanTitle,
   formatShortlist,
   isAlreadySourced,
   parseDeClaudeFeed,
@@ -85,6 +86,10 @@ describe('scout feed parsers', () => {
 })
 
 describe('scout classification & shortlist formatting', () => {
+  test('cleans and trims titles at word boundaries under 32 chars', () => {
+    expect(cleanTitle('Anthropic engineer confirms putting a trojan')).toBe('Anthropic engineer confirms')
+    expect(cleanTitle('Short title')).toBe('Short title')
+  })
   test('classifies matching candidate as a SOURCE for existing cloud', () => {
     const candidate: Candidate = {
       title: 'Opus 5.6 refuses another math research question',

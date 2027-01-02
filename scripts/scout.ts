@@ -259,6 +259,14 @@ export function askCopilot(candidate: Candidate, clouds: CloudFile[]): ScoutDeci
   return null
 }
 
+export function cleanTitle(title: string): string {
+  const sanitized = title.replace(/['"“”]/g, '').replace(/\s+/g, ' ').trim()
+  if (sanitized.length <= 32) return sanitized
+  const truncated = sanitized.slice(0, 32)
+  const lastSpace = truncated.lastIndexOf(' ')
+  return (lastSpace > 10 ? truncated.slice(0, lastSpace) : truncated).trim()
+}
+
 export function classifyAlgorithmic(candidate: Candidate, clouds: CloudFile[]): ScoutDecision {
   const matches = similar(candidate.title, [candidate.url], clouds)
   let best = matches[0]
@@ -297,7 +305,7 @@ export function classifyAlgorithmic(candidate: Candidate, clouds: CloudFile[]): 
     candidate.title,
   )
   if (isReport && candidate.score >= 50) {
-    const title = candidate.title.slice(0, 32).replace(/['"]/g, '')
+    const title = cleanTitle(candidate.title)
     const slug = slugify(title, clouds.map((c) => c.slug))
     return {
       action: 'NEW',
