@@ -1,0 +1,15 @@
+{
+  "title": "Aggressive license checking",
+  "tags": [
+    "refusals",
+    "compliance",
+    "opus 5.5"
+  ],
+  "sources": [
+    {
+      "title": "Tell HN: Opus 5.5 is aggressively checking licenses",
+      "url": "https://news.ycombinator.com/item?id=51139671",
+      "note": "Opus 5.5 refuses to work with code based on license restrictions (e.g., refuses minimax h3 citing USA restrictions), treating license violations as absolute refusals regardless of context."
+    }
+  ]
+}
