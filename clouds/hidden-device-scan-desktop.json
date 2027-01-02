@@ -1,6 +1,6 @@
 {
   "title": "Hidden device scan in Desktop",
-  "description": "Claude Desktop ran a hidden fraud prevention test that collected device identifiers, hardware details, and system settings from users without clear disclosure between December 15-27, 2026. Anthropic subsequently removed the code and deleted the collected data.",
+  "description": "Claude Desktop ran a hidden device-scanning test called Umber Finch from December 15-27, 2026 that collected hardware and system information from fewer than 10 percent of users; Anthropic removed the feature and deleted the data following public backlash.",
   "tags": [
     "desktop",
     "leak",
