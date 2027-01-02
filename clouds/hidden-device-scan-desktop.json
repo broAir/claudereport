@@ -26,6 +26,11 @@
       "title": "Removing a fraud prevention test from Claude",
       "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
       "note": "Anthropic's official notice stating it removed a fraud prevention test run across fewer than 10% of Free, Pro, Max, and Ultra accounts and deleted the collected data."
+    },
+    {
+      "title": "Anthropic removes Claude feature that silently scanned your devices",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner",
+      "note": "The Verge reports Anthropic removed the silent device-scanning feature following backlash; Hacker News discussion indicates public awareness of the incident."
     }
   ],
   "reporter": "broAir"
